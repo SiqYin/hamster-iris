@@ -122,3 +122,20 @@ For questions regarding copyright, licensing, attribution, or historical contrib
 Thank you to everyone who has contributed to Hamster.
 
 感谢所有曾经为 Hamster（仓输入法）作出贡献的开发者。
+
+---
+
+## 4. hamster-iris（小鸢吴语输入法）附加说明 / Addendum for this fork
+
+本仓库（SiqYin/hamster-iris）基于 Hamster `main` 分支（MIT 通知版本）修改，完整保留原
+[LICENSE.txt](LICENSE.txt) 与本 LICENSING.md。
+
+- 对本仓库的修改（品牌化、内置方案调整、构建脚本变更）由 雪螢（SiqYin）作出，随仓库按 MIT 提供。
+- 内置方案数据来自 [SiqYin/wugniu_suwu](https://github.com/SiqYin/wugniu_suwu)：
+  蘇州吳語輸入法原版（予安），雪螢修改并整理全量搜狗词表（luna_pinyin.sogou）；该仓库未附许可证文件，
+  数据以源码公开形式随本仓库分发，词表内保留原作者署名。
+- `luna_pinyin` / `stroke` / `essay` 来自 [rime 官方仓库](https://github.com/rime)（LGPL-3.0），
+  以数据文件形式随包分发，源码可在上游获取。
+- OpenCC 简繁词典（Apache-2.0）与 [rime-base-shared-support](https://github.com/imfuxiao/rime-base-shared-support)（MIT）
+  按上游构建脚本原样打包。
+- 上游脚本中的第三方预置方案包 wanxiang-mini.zip（CC BY 4.0）在本仓库中已移除，未分发。

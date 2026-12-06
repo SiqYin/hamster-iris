@@ -1,0 +1,6 @@
+# 小鸢吴语输入法：仅内置两个吴语方案
+patch:
+  schema_list:
+    - schema: wugniu_suwu
+    - schema: wugniu_lumozy
+

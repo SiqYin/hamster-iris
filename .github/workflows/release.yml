@@ -1,0 +1,70 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-13
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Frameworks (upstream LibrimeKit)
+        uses: robinraju/release-downloader@v1.11
+        with:
+          repository: "imfuxiao/LibrimeKit"
+          latest: true
+          fileName: "Frameworks.tgz"
+        continue-on-error: true
+
+      - name: Un-tar Frameworks
+        run: |
+          if [ -f Frameworks.tgz ]; then
+            tar -xzf Frameworks.tgz -C Frameworks/..
+          else
+            echo "LibrimeKit download unavailable, using Frameworks committed in repo"
+          fi
+
+      - name: Build Schemas
+        run: make schema
+
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_15.0.1.app"
+        continue-on-error: true
+
+      - name: Compile (unsigned archive)
+        run: |
+          xcodebuild archive -archivePath "Hamster" -scheme "Hamster" -sdk "iphoneos" -arch arm64 -configuration Release CODE_SIGNING_ALLOWED=NO
+          BUILT_PATH=$(find Hamster.xcarchive -name '*.app' -type d | head -1)
+          find "$BUILT_PATH" -type d -path '*/Frameworks/*.dylib' -exec codesign --force --sign - --timestamp=none {} \;
+          codesign --force --sign - --entitlements "Hamster/Hamster.entitlements" --timestamp=none "$BUILT_PATH"
+
+      - name: Pack IPA
+        run: |
+          BUILT_PATH=$(find Hamster.xcarchive -name '*.app' -type d | head -1)
+          VERSION="${GITHUB_REF_NAME#v}"
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$BUILT_PATH" Payload/
+          zip -qry "IrisWu-${VERSION}-unsigned.ipa" Payload
+          ls -la IrisWu-*-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iris-wu-ipa
+          path: IrisWu-*-unsigned.ipa
+
+      - name: Release (tag push only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: IrisWu-*-unsigned.ipa
+          body_path: RELEASE_NOTES.md

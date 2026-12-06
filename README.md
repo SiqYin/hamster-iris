@@ -1,60 +1,61 @@
-# 「仓」输入法
+# 小鸢吴语输入法（Iris Wu Keyboard）
 
-一款基于「[中州韻輸入法引擎／Rime Input Method Engine](https://github.com/rime/librime)」的 iOS 版本输入法.
+<div align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
+        <img width="200" height="200" alt="小鸢吴语输入法" src=".github/assets/hero-light.png">
+    </picture>
+    <h1>小鸢吴语输入法</h1>
+    <p><b>基于仓输入法 Hamster 魔改的 iOS 吴语键盘：只内置吴语两方案，带全量搜狗词表。</b></p>
+</div>
 
-## 许可证（License）
+**小鸢吴语输入法**是 [仓输入法 Hamster](https://github.com/imfuxiao/Hamster)（MIT）的第三方修改版：
+Keyboard Extension 内直连 librime 引擎，离线输入；方案与词库全部内置，装好即用。
 
-MIT 授权限于相关权利人已按 MIT 授权的内容。历史贡献已有的 GPL-3.0 授权继续有效，补充 MIT 授权的征询见 [#802](https://github.com/imfuxiao/Hamster/issues/802)。第三方组件及代码适用各自的许可证。
+- 与安卓版 [小鸢输入法（fcitx5-iris）](https://github.com/SiqYin/fcitx5-iris) 同源的鸢尾纹章 logo 与方案数据（当前基于安卓版 **1.0.4** 同步的词库内容）
+- 本仓库当前版本：**0.1.0（试用版，未签名 IPA）**
 
-- [LICENSE.txt](LICENSE.txt) — MIT 许可证正文及适用范围
-- [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt) — 历史 GPL-3.0 许可证正文
-- [LICENSING.md](LICENSING.md) — 许可证变更历史及补充授权说明
-- [AUTHORS.md](AUTHORS.md) — 项目作者及历史贡献者名单
+## 内置方案（仅此两个）
 
-# 如何编译运行
+| 方案 | schema | 说明 |
+|---|---|---|
+| 吴语·苏沪混合腔 | `wugniu_suwu` | **默认方案** |
+| 吴语拼音文 | `wugniu_lumozy` | 汉字 ⇄ 拼音文互换（复用 `wugniu_suwu` 词典） |
 
-1. 构建共享配置与默认内置方案（`SharedSupport.zip` 与 `wanxiang-mini.zip`）：
+词库构成（与安卓版一致，未做删减）：
 
-```sh
-make schema
-```
+- 吴语主词典 `wugniu_suwu.dict.yaml` + 吴语小词库 `wuphin.word/map/phrases` + `sougouciku`
+- **全量搜狗词表** `luna_pinyin.sogou.dict.yaml`（104 万词条，独立编译共享，script_translator 引用）
+- 反查依赖：`luna_pinyin`（`q` 普通话拼音反查）、`stroke`（`x` 笔画反查）、`essay.txt` 八股文语料
+- 吴语简繁转换 `opencc/`（s2wy/t2wy 等）与 `lua/lumozy.lua`
 
-2. Xcode 打开项目并运行（我个人使用的开发环境 Intel X86，MacOS 14，XCode 15）：
+西安话两方案（城区音/南郊音）不在 iOS 版中，请使用安卓版。
 
-```sh
-xed .
-```
+## 安装（试用版，需自签）
 
-# 第三方库与内置方案
+Release 中的 IPA 为**未签名包**，安装任选其一：
 
-仓输入法的功能的开发离不开这些开源项目：
+1. **Sideloadly**（Windows/macOS）：连接 iPhone，拖入 IPA，输入 Apple ID 自签安装（7 天有效期，免费账号）
+2. **AltStore / SideStore**：同上，支持自动续签
+3. **爱思助手**：自签安装
+4. 持 Apple Developer 账号：用 Xcode / AltStore 个人签名，或走 TestFlight（上架后）
 
-* [librime](https://github.com/rime/librime) (BSD-3-Clause)
-* [librime-octagram](https://github.com/lotem/librime-octagram) (BSD-3-Clause)
-* [librime-lua](https://github.com/hchunhui/librime-lua) (BSD-3-Clause)
-* [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0)
-* [Boost](https://github.com/boostorg/boost) (BSL-1.0)
-* [glog](https://github.com/google/glog) (BSD-3-Clause)
-* [LevelDB](https://github.com/google/leveldb) (BSD-3-Clause)
-* [marisa-trie](https://github.com/s-yata/marisa-trie) (BSD-2-Clause / LGPL-2.1)
-* [yaml-cpp](https://github.com/jbeder/yaml-cpp) (MIT License)
-* [rime-base-shared-support](https://github.com/imfuxiao/rime-base-shared-support) (MIT License)
-* [rime-wanxiang（万象拼音）](https://github.com/amzxyz/rime-wanxiang) / [wanxiang-mini](https://github.com/imfuxiao/wanxiang-mini) (CC BY 4.0)
-* [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit.git) (MIT License)
-* [Runestone](https://github.com/simonbs/Runestone.git) (MIT License)
-* [tree-sitter](https://github.com/tree-sitter/tree-sitter) (MIT License)
-* [ProgressHUD](https://github.com/relatedcode/ProgressHUD) (MIT License)
-* [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) (MIT License)
-* [Yams](https://github.com/jpsim/Yams) (MIT License)
-* [GCDWebServer](https://github.com/swisspol/GCDWebServer) (BSD-3-Clause)
-* [filebrowser](https://github.com/filebrowser/filebrowser) (Apache-2.0)
+系统要求：iOS 15.0+。
 
-# 致谢
+**首次使用流程**：安装后先打开 App（首次启动自动部署方案，搜狗全量词表 104 万条首次编译需要数分钟，请耐心等待完成）→ 系统设置 → 键盘 → 添加「小鸢吴语键盘」→ 即可输入。
 
-感谢 TF 版本交流群中的 @一梦浮生，@CZ36P9z9 等等伙伴对测试版本的反馈与帮助，也感谢 @王牌饼干 为输入法制作的工具。
+## 构建
 
-# AppStore
+推送 main 或 tag 自动触发 [.github/workflows/release.yml](.github/workflows/release.yml)（GitHub Actions macOS runner）：
+下载/使用仓库内预编译 Frameworks（librime 等七个 xcframework）→ `make schema` 打包内置方案 → `xcodebuild archive` 未签名归档 → 生成 IPA；打 `v*` tag 时自动发布到 Release。
 
-<a href="https://apps.apple.com/cn/app/%E4%BB%93%E8%BE%93%E5%85%A5%E6%B3%95/id6446617683?itscg=30200&amp;itsct=apps_box_appicon" style="width: 170px; height: 170px; border-radius: 22%; overflow: hidden; display: inline-block; vertical-align: middle;"><img src="https://is4-ssl.mzstatic.com/image/thumb/Purple126/v4/16/b3/b8/16b3b836-12aa-206a-f849-79e37bf6528c/AppIcon-0-1x_U007emarketing-0-10-0-85-220.png/540x540bb.jpg" alt="仓输入法" style="width: 170px; height: 170px; border-radius: 22%; overflow: hidden; display: inline-block; vertical-align: middle;"></a>
+本地构建需 macOS + Xcode 15+：`make schema` 后 `xcodebuild archive -scheme Hamster`。
 
-<a href="https://apps.apple.com/cn/app/%E4%BB%93%E8%BE%93%E5%85%A5%E6%B3%95/id6446617683?itsct=apps_box_badge&amp;itscg=30200" style="display: inline-block; overflow: hidden; border-radius: 13px; width: 250px; height: 83px;"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83&amp;releaseDate=1680912000" alt="Download on the App Store" style="border-radius: 13px; width: 250px; height: 83px;"></a>
+## 授权与致谢
+
+- [Hamster](https://github.com/imfuxiao/Hamster) —— 本仓库的工程基础，MIT（保留其 [LICENSE.txt](LICENSE.txt) 与 [LICENSING.md](LICENSING.md) 全文）
+- 吴语方案与词库：[SiqYin/wugniu_suwu](https://github.com/SiqYin/wugniu_suwu)（蘇州吳語輸入法原版：予安；修改与搜狗词表整理：雪螢）
+- `luna_pinyin` / `stroke` / `essay`：[rime 官方仓库](https://github.com/rime)（LGPL-3.0，以数据形式分发，源码公开）
+- OpenCC 词典：Apache-2.0；基础共享配置：[rime-base-shared-support](https://github.com/imfuxiao/rime-base-shared-support)（MIT）
+
+详细授权沿革见 [LICENSING.md](LICENSING.md)。
