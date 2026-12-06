@@ -287,6 +287,11 @@ extension HamsterAppDependencyContainer: SubViewControllerFactory {
     return settingViewController
   }
 
+  func makeIrisWuSettingsViewController() -> IrisWuSettingsViewController {
+    let irisWuSettingsViewController = IrisWuSettingsViewController(rimeViewModel: rimeViewModel)
+    return irisWuSettingsViewController
+  }
+
   func makeInputSchemaViewController() -> InputSchemaViewController {
     let inputSchemaViewController = InputSchemaViewController(
       inputSchemaViewModel: inputSchemaViewModel,

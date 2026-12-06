@@ -175,6 +175,11 @@ public class Rime {
     rimeAPI.setOption(session, andOption: Self.asciiModeKey, andValue: value)
   }
 
+  /// 通用 option 写入（小鸢吴语输入法：默认汉字标准等独占选项组使用）
+  public func setOption(_ key: String, value: Bool) {
+    rimeAPI.setOption(session, andOption: key, andValue: value)
+  }
+
   public func getCandidate(index: Int, count: Int) -> [IRimeCandidate] {
     rimeAPI.getCandidateWith(Int32(index), andCount: Int32(count), andSession: session) ?? []
   }

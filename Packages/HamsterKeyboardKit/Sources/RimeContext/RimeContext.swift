@@ -208,6 +208,9 @@ public extension RimeContext {
     // 设置初始输入方案
     setupRimeInputSchema()
 
+    // 小鸢吴语输入法：应用 App 端默认设置（默认输入方案 + 默认汉字标准）
+    applyIrisWuSessionDefaults()
+
     // 中英状态同步
     await setAsciiMode(Rime.shared.isAsciiMode())
   }
@@ -448,6 +451,41 @@ public extension RimeContext {
     }
     let handle = Rime.shared.setSchema(schema.schemaId)
     Logger.statistics.info("self.rimeEngine set schema: \(schema.schemaName), handle = \(handle)")
+  }
+
+  /// 应用小鸢吴语输入法的 App 端默认设置
+  /// 每次键盘启动时生效：
+  /// 1. 保证两个吴语方案都在键盘可选列表中（可在键盘内互相切换）
+  /// 2. 切换到其他输入法再切回时，回归 App 设定的默认输入方案
+  /// 3. 独占设置默认汉字标准七个选项
+  func applyIrisWuSessionDefaults() {
+    let settings = IrisWuSettingsStore.load()
+
+    for schemaId in IrisWuSettingsStore.schemaIds {
+      if !selectSchemas.contains(where: { $0.schemaId == schemaId }) {
+        if let schema = schemas.first(where: { $0.schemaId == schemaId }) {
+          appendSelectSchema(schema)
+        }
+      }
+    }
+
+    let clampedSchemaIndex = max(0, min(IrisWuSettingsStore.schemaIds.count - 1, settings.defaultSchemaIndex))
+    let defaultSchemaId = IrisWuSettingsStore.schemaIds[clampedSchemaIndex]
+    let defaultSchema = selectSchemas.first(where: { $0.schemaId == defaultSchemaId })
+      ?? schemas.first(where: { $0.schemaId == defaultSchemaId })
+    if let defaultSchema = defaultSchema {
+      let handle = Rime.shared.setSchema(defaultSchema.schemaId)
+      if handle {
+        setCurrentSchema(defaultSchema)
+      }
+      Logger.statistics.info("iriswu default schema: \(defaultSchema.schemaId), handle = \(handle)")
+    }
+
+    let clampedStandardIndex = max(0, min(IrisWuSettingsStore.chineseStandardOptionNames.count - 1, settings.chineseStandardIndex))
+    for (i, name) in IrisWuSettingsStore.chineseStandardOptionNames.enumerated() {
+      Rime.shared.setOption(name, value: i == clampedStandardIndex)
+    }
+    Logger.statistics.info("iriswu chinese standard index: \(clampedStandardIndex)")
   }
 
   /// 切换最近一次输入方案

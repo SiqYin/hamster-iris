@@ -105,6 +105,14 @@ public class SettingsViewModel: ObservableObject {
     let sections = [
       SettingSectionModel(title: "输入相关", items: [
         .init(
+          icon: UIImage(systemName: "bird")!,
+          text: IrisWuL10n.pageTitle,
+          accessoryType: .disclosureIndicator,
+          navigationAction: { [unowned self] in
+            self.mainViewModel.subViewSubject.send(.irisWuSettings)
+          }
+        ),
+        .init(
           icon: UIImage(systemName: "highlighter")!.withTintColor(.yellow),
           text: "输入方案设置",
           accessoryType: .disclosureIndicator,
@@ -246,6 +254,9 @@ extension SettingsViewModel {
       Logger.statistics.error("rime init file directory error: \(error.localizedDescription)")
       throw error
     }
+
+    // 小鸢吴语输入法：首次部署前按 App 设置生成方案定制文件（拼写变体 + 注拼音字数）
+    try? IrisWuRimeConfigWriter.writeUserConfig(IrisWuSettingsStore.load())
 
     var configuration = HamsterAppDependencyContainer.shared.configuration
 

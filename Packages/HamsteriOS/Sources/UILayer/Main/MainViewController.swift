@@ -10,6 +10,7 @@ import HamsterUIKit
 import UIKit
 
 protocol SubViewControllerFactory {
+  func makeIrisWuSettingsViewController() -> IrisWuSettingsViewController
   func makeSettingsViewController() -> SettingsViewController
   func makeInputSchemaViewController() -> InputSchemaViewController
   func makeFinderViewController() -> FinderViewController
@@ -27,6 +28,9 @@ open class MainViewController: UISplitViewController {
   private let mainViewModel: MainViewModel
   private let subViewControllerFactory: SubViewControllerFactory
   private let settingsViewController: SettingsViewController
+
+  private lazy var irisWuSettingsViewController: IrisWuSettingsViewController
+    = subViewControllerFactory.makeIrisWuSettingsViewController()
 
   private lazy var inputSchemaViewController: InputSchemaViewController
     = subViewControllerFactory.makeInputSchemaViewController()
@@ -139,6 +143,8 @@ extension MainViewController: UISplitViewControllerDelegate {
 extension MainViewController {
   func navigationResponse(to subView: SettingsSubView) {
     switch subView {
+    case .irisWuSettings:
+      presentIrisWuSettingsViewController()
     case .inputSchema:
       presentInputSchemaViewController()
     case .finder:
@@ -168,6 +174,10 @@ extension MainViewController {
 
   func presentMainViewController() {
     primaryNavigationViewController.popToRootViewController(animated: false)
+  }
+
+  func presentIrisWuSettingsViewController() {
+    presentViewController(irisWuSettingsViewController)
   }
 
   func presentInputSchemaViewController() {
