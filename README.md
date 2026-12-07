@@ -1,10 +1,7 @@
 # 小鸢吴语输入法（Iris Wu Keyboard）
 
 <div align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
-        <img width="200" height="200" alt="小鸢吴语输入法" src=".github/assets/hero-light.png">
-    </picture>
+    <img width="200" height="200" alt="小鸢吴语输入法" src=".github/assets/readme-hero.png">
     <h1>小鸢吴语输入法</h1>
     <p><b>基于仓输入法 Hamster 魔改的 iOS 吴语键盘：只内置吴语两方案，带全量搜狗词表。</b></p>
 </div>
