@@ -1,8 +1,8 @@
 //
 //  IrisWuSettings.swift
-//  小鸢吴语输入法 App 端设置与方案定制生成
+//  小鸢吴语输入法Apple版 App 端设置与方案定制生成
 //
-//  依据 Navi 式「条件变体开关」需求实现：
+//  条件变体开关与默认方案设置：
 //  - App 内设置（滑块/开关/输入框）存入 AppGroup UserDefaults，键盘与 App 共享
 //  - 键盘每次启动时应用默认输入方案与默认汉字标准
 //  - 拼写变体开关生成 wugniu_suwu.custom.yaml（speller/algebra + spelling_hints）
@@ -11,7 +11,7 @@
 
 import Foundation
 
-/// 小鸢吴语输入法设置项集合
+/// 小鸢吴语输入法Apple版设置项集合
 /// 默认值：
 /// - 默认输入方案 = 吴语混合腔（wugniu_suwu）
 /// - 默认汉字标准 = 吴语汉字（reset: 1，与 schema 一致）
@@ -253,7 +253,7 @@ public enum IrisWuRimeConfigWriter {
   /// 生成 wugniu_suwu.custom.yaml 全文（YAML 单引号标量，规则行内无单引号，无需转义）
   public static func customYamlText(_ s: IrisWuSettings) -> String {
     var text = ""
-    text += "# 小鸢吴语输入法：本文件由 App 根据设置自动生成，请勿手工修改\n"
+    text += "# 小鸢吴语输入法Apple版：本文件由 App 根据设置自动生成，请勿手工修改\n"
     text += "patch:\n"
     text += "  speller/algebra:\n"
     for line in IrisWuSpellingAlgebra.lines(s) {

@@ -255,7 +255,7 @@ extension SettingsViewModel {
       throw error
     }
 
-    // 小鸢吴语输入法：首次部署前按 App 设置生成方案定制文件（拼写变体 + 注拼音字数）
+    // 小鸢吴语输入法Apple版：首次部署前按 App 设置生成方案定制文件（拼写变体 + 注拼音字数）
     try? IrisWuRimeConfigWriter.writeUserConfig(IrisWuSettingsStore.load())
 
     var configuration = HamsterAppDependencyContainer.shared.configuration

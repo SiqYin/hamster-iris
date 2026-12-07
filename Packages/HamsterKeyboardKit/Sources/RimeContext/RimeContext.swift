@@ -208,7 +208,7 @@ public extension RimeContext {
     // 设置初始输入方案
     setupRimeInputSchema()
 
-    // 小鸢吴语输入法：应用 App 端默认设置（默认输入方案 + 默认汉字标准）
+    // 小鸢吴语输入法Apple版：应用 App 端默认设置（默认输入方案 + 默认汉字标准）
     applyIrisWuSessionDefaults()
 
     // 中英状态同步
@@ -453,7 +453,7 @@ public extension RimeContext {
     Logger.statistics.info("self.rimeEngine set schema: \(schema.schemaName), handle = \(handle)")
   }
 
-  /// 应用小鸢吴语输入法的 App 端默认设置
+  /// 应用小鸢吴语输入法Apple版的 App 端默认设置
   /// 每次键盘启动时生效：
   /// 1. 保证两个吴语方案都在键盘可选列表中（可在键盘内互相切换）
   /// 2. 切换到其他输入法再切回时，回归 App 设定的默认输入方案

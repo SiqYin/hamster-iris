@@ -1,6 +1,6 @@
 //
 //  IrisWuL10n.swift
-//  小鸢吴语输入法 App 界面四语（简体中文/繁體中文/English/日本語）
+//  小鸢吴语输入法Apple版 App 界面四语（简体中文/繁體中文/English/日本語）
 //
 //  语言策略：系统首选语言属于四种之一时直接采用，否则回退简体中文。
 //  术语统一规定（用户裁定）：
@@ -64,8 +64,8 @@ enum IrisWuL10n {
 
   static var footerSchema: String {
     t(
-      "默认输入方案在键盘内可临时切换；切换到其他输入法再切回小鸢吴语输入法时，将自动回归此处设定的默认方案。",
-      "默認輸入方案在鍵盤內可臨時切換；切換到其他輸入法再切回小鳶吳語輸入法時，將自動回歸此處設定的默認方案。",
+      "默认输入方案在键盘内可临时切换；切换到其他输入法再切回小鸢吴语输入法Apple版时，将自动回归此处设定的默认方案。",
+      "默認輸入方案在鍵盤內可臨時切換；切換到其他輸入法再切回小鳶吳語輸入法Apple版時，將自動回歸此處設定的默認方案。",
       "The default schema can be switched temporarily in the keyboard; when you switch away to another keyboard and come back, it resets to the default chosen here.",
       "既定スキームはキーボード内で一時的に切り替えできます。他の入力方法へ切り替えて戻ると、ここで設定した既定スキームに戻ります。"
     )
@@ -84,7 +84,7 @@ enum IrisWuL10n {
     case .zhHant:
       return ["Rime繁體", "吳語漢字", "香港繁體", "臺灣正體", "日本新字體", "大陸簡體", "雪螢漢字"]
     case .en:
-      return ["Rime Trad.", "Wu Hanzi", "HK Trad.", "Taiwan", "Shinjitai", "Simplified", "SiqYin"]
+      return ["Rime Trad.", "Shanghainese Chinese", "HK Trad.", "Taiwan", "Shinjitai", "Simplified", "SiqYin Chinese"]
     case .ja:
       return ["Rime繁体字", "呉越語漢字", "香港繁体字", "台湾正体", "日本新字体", "大陸簡体字", "雪螢漢字"]
     }
@@ -94,7 +94,7 @@ enum IrisWuL10n {
     t(
       "吴语汉字是照吴文用字标准做了专门优化搭适配的大陆繁体标准汉字，建议使用。",
       "吳語漢字是照吳文用字標準做了專門優化搭適配的大陸繁體標準漢字，建議使用。",
-      "Wu Hanzi is the Mainland-traditional hanzi standard specially optimized and adapted for the Wu written standard. Recommended.",
+      "Shanghainese Chinese is the Mainland-traditional hanzi standard specially optimized and adapted for the Shanghainese written standard. Recommended.",
       "呉越語漢字は、呉文用字標準に合わせて大陸の繁体字を專門的に最適化・適配したもので、推奨します。"
     )
   }
@@ -109,13 +109,13 @@ enum IrisWuL10n {
     t(
       "以下开关默认全部打开，对应吴语拼音的模糊容差；关闭后仅接受标准吴拼写法。",
       "以下開關默認全部打開，對應吳語拼音的模糊容差；關閉後僅接受標準吳拼寫法。",
-      "The toggles below are on by default and provide fuzzy tolerance for Wu spelling; turning one off restricts input to the standard spelling.",
-      "以下のスイッチは既定で全てオンで、呉語ピンインの曖昧許容に対応します。オフにすると標準表記のみ受け付けます。"
+      "The toggles below are on by default and provide fuzzy tolerance for Shanghainese spelling; turning one off restricts input to the standard spelling.",
+      "以下のスイッチは既定で全てオンで、呉越語ピンインの曖昧許容に対応します。オフにすると標準表記のみ受け付けます。"
     )
   }
 
   static var tAssociation: String {
-    t("兼容吴语协会拼音", "兼容吳語協會拼音", "Wugniu Society Pinyin compatible", "吳語協會式拼音互換")
+    t("兼容吴语协会拼音", "兼容吳語協會拼音", "Wugniu Society Pinyin compatible", "呉越語協会式拼音互換")
   }
 
   static var dAssociation: String {

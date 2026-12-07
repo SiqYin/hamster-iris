@@ -1,6 +1,6 @@
 //
 //  IrisWuSettingsRootView.swift
-//  小鸢吴语输入法设置页（App 内）
+//  小鸢吴语输入法Apple版设置页（App 内）
 //
 //  控件对应关系（与需求逐条对照）：
 //  1. 界面语言随系统（简体中文/繁體中文/English/日本語），见 IrisWuL10n

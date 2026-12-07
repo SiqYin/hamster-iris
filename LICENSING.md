@@ -125,7 +125,7 @@ Thank you to everyone who has contributed to Hamster.
 
 ---
 
-## 4. hamster-iris（小鸢吴语输入法）附加说明 / Addendum for this fork
+## 4. hamster-iris（小鸢吴语输入法Apple版）附加说明 / Addendum for this fork
 
 本仓库（SiqYin/hamster-iris）基于 Hamster `main` 分支（MIT 通知版本）修改，完整保留原
 [LICENSE.txt](LICENSE.txt) 与本 LICENSING.md。

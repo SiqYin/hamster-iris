@@ -1,15 +1,15 @@
-# 小鸢吴语输入法（Iris Wu Keyboard）
+# 小鸢吴语输入法Apple版（Iris Shanghainese Keyboard · Apple）
 
 <div align="center">
-    <img width="200" height="200" alt="小鸢吴语输入法" src=".github/assets/readme-hero.png">
-    <h1>小鸢吴语输入法</h1>
+    <img width="200" height="200" alt="小鸢吴语输入法Apple版" src=".github/assets/readme-hero.png">
+    <h1>小鸢吴语输入法Apple版</h1>
     <p><b>基于仓输入法 Hamster 魔改的 iOS 吴语键盘：只内置吴语两方案，带全量搜狗词表。</b></p>
 </div>
 
-**小鸢吴语输入法**是 [仓输入法 Hamster](https://github.com/imfuxiao/Hamster)（MIT）的第三方修改版：
+**小鸢吴语输入法Apple版**是 [仓输入法 Hamster](https://github.com/imfuxiao/Hamster)（MIT）的第三方修改版：
 Keyboard Extension 内直连 librime 引擎，离线输入；方案与词库全部内置，装好即用。
 
-- 与安卓版 [小鸢输入法（fcitx5-iris）](https://github.com/SiqYin/fcitx5-iris) 同源的鸢尾纹章 logo 与方案数据（当前基于安卓版 **1.0.4** 同步的词库内容）
+- 与安卓版 [小鸢吴语输入法Android版（fcitx5-iris）](https://github.com/SiqYin/fcitx5-iris) 同源的鸢尾纹章 logo 与方案数据（当前基于安卓版 **1.0.4** 同步的词库内容）
 - 本仓库当前版本：**0.1.1（试用版，未签名 IPA）**
 - **App 内设置页（v0.1.1+）**：默认输入方案/默认汉字标准滑块、兼容吴语协会拼音、11 个变体合并开关、u 韵变体五档、注拼音字数；界面语言随系统（简体中文/繁體中文/English/日本語），蓝色系配色
 
@@ -27,7 +27,7 @@ Keyboard Extension 内直连 librime 引擎，离线输入；方案与词库全�
 - 反查依赖：`luna_pinyin`（`q` 普通话拼音反查）、`stroke`（`x` 笔画反查）、`essay.txt` 八股文语料
 - 吴语简繁转换 `opencc/`（s2wy/t2wy 等）与 `lua/lumozy.lua`
 
-西安话两方案（城区音/南郊音）不在 iOS 版中，请使用安卓版。
+西安话两方案（城区音/南郊音）已独立为 [蒹葭西安话输入法](https://github.com/SiqYin/fcitx5-jianjia)，不在本 Apple 版中提供。
 
 ## 安装（试用版，需自签）
 
@@ -40,7 +40,7 @@ Release 中的 IPA 为**未签名包**，安装任选其一：
 
 系统要求：iOS 15.0+。
 
-**首次使用流程**：安装后先打开 App（首次启动自动部署方案，搜狗全量词表 104 万条首次编译需要数分钟，请耐心等待完成）→ 系统设置 → 键盘 → 添加「小鸢吴语键盘」→ 即可输入。
+**首次使用流程**：安装后先打开 App（首次启动自动部署方案，搜狗全量词表 104 万条首次编译需要数分钟，请耐心等待完成）→ 系统设置 → 键盘 → 添加「小鸢吴语键盘Apple版」→ 即可输入。
 
 ## 构建
 

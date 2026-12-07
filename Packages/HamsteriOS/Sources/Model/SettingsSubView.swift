@@ -12,7 +12,7 @@ public enum SettingsSubView: String {
   /// 输入方案页面
   case inputSchema
 
-  /// 小鸢吴语输入法设置页面
+  /// 小鸢吴语输入法Apple版设置页面
   case irisWuSettings
   
   /// 输入方案上传页面

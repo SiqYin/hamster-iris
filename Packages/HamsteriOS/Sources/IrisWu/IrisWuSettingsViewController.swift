@@ -1,6 +1,6 @@
 //
 //  IrisWuSettingsViewController.swift
-//  小鸢吴语输入法设置页控制器
+//  小鸢吴语输入法Apple版设置页控制器
 //
 //  设置变更即时持久化（AppGroup UserDefaults）并即时生成 wugniu_suwu.custom.yaml；
 //  「应用并重新部署」触发 RIME 部署（部署流程会自动把 sandbox 同步到 AppGroup 供键盘使用）。
