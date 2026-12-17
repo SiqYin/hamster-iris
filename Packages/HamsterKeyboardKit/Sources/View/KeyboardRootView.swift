@@ -351,41 +351,49 @@ class KeyboardRootView: NibLessView {
         guard let self = self else { return }
         guard $0 != currentKeyboardType else { return }
         currentKeyboardType = $0
-
         Logger.statistics.debug("KeyboardRootView keyboardType combine: \($0.yamlString)")
-
-        guard let keyboardView = chooseKeyboard(keyboardType: $0) else {
-          Logger.statistics.error("\($0.yamlString) cannot find keyboardView.")
-          return
-        }
-
-        if keyboardContext.enableToolbar {
-          // NSLayoutConstraint.deactivate(toolbarCollapseDynamicConstraints)
-          toolbarCollapseDynamicConstraints.removeAll(keepingCapacity: true)
-          toolbarExpandDynamicConstraints.removeAll(keepingCapacity: true)
-
-          primaryKeyboardView.subviews.forEach { $0.removeFromSuperview() }
-          primaryKeyboardView.removeFromSuperview()
-
-          primaryKeyboardView = keyboardView
-          addSubview(primaryKeyboardView)
-
-          // 工具栏收缩时约束
-          toolbarCollapseDynamicConstraints = createToolbarCollapseDynamicConstraints()
-
-          // 工具栏展开时约束
-          toolbarExpandDynamicConstraints = createToolbarExpandDynamicConstraints()
-
-          NSLayoutConstraint.activate(toolbarCollapseDynamicConstraints)
-        } else {
-          NSLayoutConstraint.deactivate(constraints)
-          primaryKeyboardView.removeFromSuperview()
-          primaryKeyboardView = keyboardView
-          addSubview(primaryKeyboardView)
-          NSLayoutConstraint.activate(createNoToolbarConstraints())
-        }
+        reloadPrimaryKeyboard(for: $0)
       }
       .store(in: &subscriptions)
+
+    // 独立小撇键 / 方案切换触发主键盘重建
+    keyboardContext.$layoutRefreshToken
+      .dropFirst()
+      .receive(on: DispatchQueue.main)
+      .sink { [weak self] _ in
+        guard let self = self else { return }
+        reloadPrimaryKeyboard(for: currentKeyboardType)
+      }
+      .store(in: &subscriptions)
+  }
+
+  private func reloadPrimaryKeyboard(for keyboardType: KeyboardType) {
+    guard let keyboardView = chooseKeyboard(keyboardType: keyboardType) else {
+      Logger.statistics.error("\(keyboardType.yamlString) cannot find keyboardView.")
+      return
+    }
+
+    if keyboardContext.enableToolbar {
+      toolbarCollapseDynamicConstraints.removeAll(keepingCapacity: true)
+      toolbarExpandDynamicConstraints.removeAll(keepingCapacity: true)
+
+      primaryKeyboardView.subviews.forEach { $0.removeFromSuperview() }
+      primaryKeyboardView.removeFromSuperview()
+
+      primaryKeyboardView = keyboardView
+      addSubview(primaryKeyboardView)
+
+      toolbarCollapseDynamicConstraints = createToolbarCollapseDynamicConstraints()
+      toolbarExpandDynamicConstraints = createToolbarExpandDynamicConstraints()
+
+      NSLayoutConstraint.activate(toolbarCollapseDynamicConstraints)
+    } else {
+      NSLayoutConstraint.deactivate(constraints)
+      primaryKeyboardView.removeFromSuperview()
+      primaryKeyboardView = keyboardView
+      addSubview(primaryKeyboardView)
+      NSLayoutConstraint.activate(createNoToolbarConstraints())
+    }
   }
 
   override func layoutSubviews() {

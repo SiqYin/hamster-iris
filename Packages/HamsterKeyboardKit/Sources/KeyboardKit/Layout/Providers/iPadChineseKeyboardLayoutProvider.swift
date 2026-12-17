@@ -4,6 +4,7 @@
 //
 //
 
+import HamsterKit
 import UIKit
 
 /**
@@ -63,6 +64,8 @@ open class iPadChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
     if isLowerTrailingSwitcher(action, row: row, index: index) { return .available }
     switch action {
     // case context.keyboardDictationReplacement: return .input
+    case .character(let ch) where row == 3 && ch == "'":
+      return .input
     case .primary, .keyboardType:
       if row == 1 {
         return .available
@@ -166,6 +169,9 @@ open class iPadChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
     result.append(.nextKeyboard)
     if let action = keyboardSwitchActionForBottomRow(for: context) { result.append(action) }
     result.append(.keyboardType(.classifySymbolic))
+    if context.keyboardType.isChinesePrimaryKeyboard, IrisWuSettingsStore.load().dedicatedApostropheKey {
+      result.append(.character("'"))
+    }
     result.append(.space)
     if let action = keyboardSwitchActionForBottomRow(for: context) { result.append(action) }
     result.append(.dismissKeyboard)

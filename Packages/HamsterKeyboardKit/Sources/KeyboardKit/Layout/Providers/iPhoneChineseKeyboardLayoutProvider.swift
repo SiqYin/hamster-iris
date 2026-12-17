@@ -2,6 +2,7 @@
 //  iPhoneChineseKeyboardLayoutProvider.swift
 //  KeyboardKit
 
+import HamsterKit
 import UIKit
 
 /**
@@ -52,6 +53,8 @@ open class iPhoneChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
   override open func itemSizeWidth(for action: KeyboardAction, row: Int, index: Int, context: KeyboardContext, actions: KeyboardActionRows) -> KeyboardLayoutItemWidth {
     switch action {
     // case context.keyboardDictationReplacement: return bottomSystemButtonWidth(for: context)
+    case .character(let ch) where row == 3 && ch == "'":
+      return .percentage(isPortrait(context) ? 0.105 : 0.085)
     case .character, .symbol: return isLastNumericInputRow(row, for: context) ? lastSymbolicInputWidth(for: context) : .input
     case .backspace: return lowerSystemButtonWidth(for: context)
     case .keyboardType(let type):
@@ -59,7 +62,7 @@ open class iPhoneChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
       if row == 3 && actions[row].count == 3 {
         return largeBottomWidth(for: context)
       }
-      if row == 3 && actions[row].count == 4 && type.isNumber {
+      if row == 3 && actions[row].count == 4 && type.isNumber && !actions[row].contains(.character("'")) {
         return smallBottomWidth(for: context)
       }
       return bottomSystemButtonWidth(for: context)
@@ -194,6 +197,14 @@ open class iPhoneChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
         ? .character(context.keyValueOfSpaceLeftButton)
         : .symbol(Symbol(char: context.keyValueOfSpaceLeftButton))
       result.append(action)
+    }
+
+    // 小鸢吴语输入法Apple版：地球/左切键右侧、空格键左侧新增独立 U+0027 小撇键（默认开启）
+    if context.keyboardType.isChinesePrimaryKeyboard,
+       IrisWuSettingsStore.load().dedicatedApostropheKey,
+       !(context.displaySpaceLeftButton && context.keyValueOfSpaceLeftButton == "'")
+    {
+      result.append(.character("'"))
     }
 
     result.append(.space)

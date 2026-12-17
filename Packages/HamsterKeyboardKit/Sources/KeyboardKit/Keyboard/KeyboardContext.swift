@@ -134,6 +134,18 @@ public class KeyboardContext: ObservableObject {
     keyboardTypeSubject.eraseToAnyPublisher()
   }
 
+  /// 当前是否处于吴语拼音文方案（关闭「中文键盘默认大写」外观，使 Shift 真实反映大小写）
+  @Published
+  public var isLumozySchemaActive: Bool = false
+
+  /// 手动触发主键盘重建（如独立小撇键设置或拼音文方案切换）
+  @Published
+  public var layoutRefreshToken: Int = 0
+
+  public func triggerLayoutRefresh() {
+    layoutRefreshToken &+= 1
+  }
+
   /**
    The locale that is currently being used.
 

@@ -52,8 +52,8 @@ public extension KeyboardAction {
   func standardButtonText(for context: KeyboardContext) -> String? {
     switch self {
     case .character(let char), .characterOfDark(let char):
-      // 中文输入法显示大写
-      if context.keyboardType.isChinese, context.showUppercasedCharacterOnChineseKeyboard {
+      // 中文输入法显示大写（拼音文方案除外：需真实体现大小写与句首 Shift 状态）
+      if context.keyboardType.isChinese, context.showUppercasedCharacterOnChineseKeyboard, !context.isLumozySchemaActive {
         return char.uppercased()
       }
       return char

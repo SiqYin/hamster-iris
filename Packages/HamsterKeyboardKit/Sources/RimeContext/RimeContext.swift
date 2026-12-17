@@ -88,6 +88,26 @@ public class RimeContext {
   @MainActor
   public lazy var asciiMode: Bool = false
 
+  /// 小鸢吴语输入法Apple版：方案切换通知与上次同步的配置版本
+  public var onSchemaDidChange: ((String) -> Void)?
+  private var lastAppliedIrisWuDefaultsVersion: Int = -1
+
+  public var isLumozyActive: Bool {
+    currentSchema?.schemaId == "wugniu_lumozy"
+  }
+
+  public var isSuwuActive: Bool {
+    currentSchema?.schemaId == "wugniu_suwu"
+  }
+
+  public var isComposingEmpty: Bool {
+    userInputKey.isEmpty
+  }
+
+  public var isComposingSoleApostrophe: Bool {
+    userInputKey == "'"
+  }
+
   /// 候选字
   @MainActor @Published
   public var suggestions: [CandidateSuggestion] = []
@@ -486,6 +506,35 @@ public extension RimeContext {
       Rime.shared.setOption(name, value: i == clampedStandardIndex)
     }
     Logger.statistics.info("iriswu chinese standard index: \(clampedStandardIndex)")
+
+    // 小鸢吴语输入法Apple版：拼音文默认汉字注释（false = 有註釋 / true = 無註釋）
+    Rime.shared.setOption("lumozy_comment", value: !settings.lumozyDefaultComment)
+    Logger.statistics.info("iriswu lumozy_comment default: \(!settings.lumozyDefaultComment)")
+
+    lastAppliedIrisWuDefaultsVersion = IrisWuSettingsStore.sessionDefaultsVersion()
+    let activeId = currentSchema?.schemaId ?? defaultSchemaId
+    DispatchQueue.main.async { [weak self] in
+      self?.onSchemaDidChange?(activeId)
+    }
+  }
+
+  /// 检测 App 端会话默认设置是否变更；变更时即时重应用默认方案、汉字标准与拼音文注释开关
+  func applyIrisWuSessionDefaultsIfNeeded() {
+    let version = IrisWuSettingsStore.sessionDefaultsVersion()
+    if version != lastAppliedIrisWuDefaultsVersion {
+      applyIrisWuSessionDefaults()
+    }
+  }
+
+  /// 切换到拼音文方案时应用默认的汉字注释状态（允许会话内临时切换）
+  func applyLumozyCommentDefaultIfNeeded(for schemaId: String) {
+    if schemaId == "wugniu_lumozy" {
+      let settings = IrisWuSettingsStore.load()
+      Rime.shared.setOption("lumozy_comment", value: !settings.lumozyDefaultComment)
+    }
+    DispatchQueue.main.async { [weak self] in
+      self?.onSchemaDidChange?(schemaId)
+    }
   }
 
   /// 切换最近一次输入方案
@@ -508,6 +557,7 @@ public extension RimeContext {
     if handle {
       self.latestSchema = self.currentSchema
       self.currentSchema = latestSchema
+      applyLumozyCommentDefaultIfNeeded(for: latestSchema.schemaId)
     }
     self.reset()
   }
@@ -619,6 +669,7 @@ extension RimeContext: IRimeNotificationDelegate {
       guard let changeSchema = self.schemas.first(where: { $0.schemaId == schemaID }) else { return }
       self.setCurrentSchema(changeSchema)
       self.optionState = changeSchema.schemaName
+      self.applyLumozyCommentDefaultIfNeeded(for: changeSchema.schemaId)
       Logger.statistics.info("loading schema callback: currentSchema = \(changeSchema.schemaName), latestSchema = \(currentSchema?.schemaName)")
     }
   }

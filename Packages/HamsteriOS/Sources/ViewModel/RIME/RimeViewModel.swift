@@ -244,6 +244,29 @@ public extension RimeViewModel {
     closeRimeLogger(fileHandle)
   }
 
+  /// 小鸢吴语输入法Apple版：后台静默 RIME 部署（无全屏阻塞 HUD，供实时设置同步使用）
+  @discardableResult
+  func rimeDeploySilently() async -> Bool {
+    let rimeContext = self.rimeContext
+    var hamsterConfiguration = await MainActor.run {
+      HamsterAppDependencyContainer.shared.configuration
+    }
+    do {
+      let updatedConfiguration = try await Task.detached(priority: .userInitiated) { [rimeContext, hamsterConfiguration] () -> HamsterConfiguration in
+        var config = hamsterConfiguration
+        try rimeContext.deployment(configuration: &config)
+        return config
+      }.value
+      await MainActor.run {
+        HamsterAppDependencyContainer.shared.configuration = updatedConfiguration
+      }
+      return true
+    } catch {
+      Logger.statistics.error("iriswu silent rime deploy error: \(error.localizedDescription)")
+      return false
+    }
+  }
+
   /// RIME 同步
   func rimeSync() async {
     let (fileHandle, filePath) = rimeLogger()
@@ -278,6 +301,29 @@ public extension RimeViewModel {
       await ProgressHUD.failed("同步失败:\(error.localizedDescription)", interaction: false, delay: 3)
     }
     closeRimeLogger(fileHandle)
+  }
+
+  /// 小鸢吴语输入法Apple版：后台静默 RIME 部署（无全屏阻塞 HUD，供实时设置同步使用）
+  @discardableResult
+  func rimeDeploySilently() async -> Bool {
+    let rimeContext = self.rimeContext
+    var hamsterConfiguration = await MainActor.run {
+      HamsterAppDependencyContainer.shared.configuration
+    }
+    do {
+      let updatedConfiguration = try await Task.detached(priority: .userInitiated) { [rimeContext, hamsterConfiguration] () -> HamsterConfiguration in
+        var config = hamsterConfiguration
+        try rimeContext.deployment(configuration: &config)
+        return config
+      }.value
+      await MainActor.run {
+        HamsterAppDependencyContainer.shared.configuration = updatedConfiguration
+      }
+      return true
+    } catch {
+      Logger.statistics.error("iriswu silent rime deploy error: \(error.localizedDescription)")
+      return false
+    }
   }
 
   /// Rime重置

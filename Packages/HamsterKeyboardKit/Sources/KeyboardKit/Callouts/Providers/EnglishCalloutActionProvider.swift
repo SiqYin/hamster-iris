@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import HamsterKit
 
 /**
  This class provides U.S. English callout actions.
@@ -38,7 +39,8 @@ open class EnglishCalloutActionProvider: BaseCalloutActionProvider {
     case "s": return "sßśš"
     case "u": return "uûüùúū"
     case "y": return "yÿ"
-    case "z": return "zžźż"
+    case "z": return IrisWuSettingsStore.load().dedicatedApostropheKey ? "z`žźż" : "z'žźż"
+    case "Z": return IrisWuSettingsStore.load().dedicatedApostropheKey ? "Z`ŽŹŻ" : "Z'ŽŹŻ"
             
     case "-": return "-–—•"
     case "/": return "/\\"

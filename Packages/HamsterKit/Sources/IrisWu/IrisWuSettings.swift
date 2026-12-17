@@ -57,6 +57,100 @@ public struct IrisWuSettings: Equatable {
 
   /// 注拼音字数：0-10，0 即不备注（schema translator/spelling_hints）
   public var spellingHints: Int = 1
+
+  /// 独立小撇键（U+0027）：在地球键与空格键之间显示独立 `'` 键，并将 Z 键默认符号改为 `` ` ``
+  public var dedicatedApostropheKey: Bool = true
+
+  /// 拼音文：句首自动大写
+  public var lumozyAutoCap: Bool = true
+  /// 拼音文：选词上屏与标点后自动加空格
+  public var lumozyAutoSpace: Bool = true
+  /// 拼音文：误按一次空格自动回缩（75ms 闪回提示），连续第二次起保留空格
+  public var lumozySmartSpaceFix: Bool = true
+  /// 拼音文：输入标点自动回吃前导空格
+  public var lumozyPunctEatSpace: Bool = true
+  /// 拼音文：默认候选项带汉字注释（true = 有註釋 / reset 0；false = 無註釋 / reset 1）
+  public var lumozyDefaultComment: Bool = true
+
+  public init(
+    defaultSchemaIndex: Int = 0,
+    chineseStandardIndex: Int = 1,
+    associationPinyin: Bool = true,
+    jianTuan: Bool = true,
+    ganGuan: Bool = true,
+    qiuQuan: Bool = true,
+    daDang: Bool = true,
+    zouJiu: Bool = true,
+    liLyu: Bool = true,
+    maMo: Bool = true,
+    guoGuo: Bool = true,
+    waMai: Bool = true,
+    siShu: Bool = true,
+    uenAbbrev: Bool = true,
+    uRhymeVariantIndex: Int = 4,
+    spellingHints: Int = 1,
+    dedicatedApostropheKey: Bool = true,
+    lumozyAutoCap: Bool = true,
+    lumozyAutoSpace: Bool = true,
+    lumozySmartSpaceFix: Bool = true,
+    lumozyPunctEatSpace: Bool = true,
+    lumozyDefaultComment: Bool = true
+  ) {
+    self.defaultSchemaIndex = defaultSchemaIndex
+    self.chineseStandardIndex = chineseStandardIndex
+    self.associationPinyin = associationPinyin
+    self.jianTuan = jianTuan
+    self.ganGuan = ganGuan
+    self.qiuQuan = qiuQuan
+    self.daDang = daDang
+    self.zouJiu = zouJiu
+    self.liLyu = liLyu
+    self.maMo = maMo
+    self.guoGuo = guoGuo
+    self.waMai = waMai
+    self.siShu = siShu
+    self.uenAbbrev = uenAbbrev
+    self.uRhymeVariantIndex = uRhymeVariantIndex
+    self.spellingHints = spellingHints
+    self.dedicatedApostropheKey = dedicatedApostropheKey
+    self.lumozyAutoCap = lumozyAutoCap
+    self.lumozyAutoSpace = lumozyAutoSpace
+    self.lumozySmartSpaceFix = lumozySmartSpaceFix
+    self.lumozyPunctEatSpace = lumozyPunctEatSpace
+    self.lumozyDefaultComment = lumozyDefaultComment
+  }
+
+  public func normalized() -> IrisWuSettings {
+    var copy = self
+    copy.defaultSchemaIndex = max(0, min(1, defaultSchemaIndex))
+    copy.chineseStandardIndex = max(0, min(6, chineseStandardIndex))
+    copy.uRhymeVariantIndex = max(0, min(4, uRhymeVariantIndex))
+    copy.spellingHints = max(0, min(10, spellingHints))
+    return copy
+  }
+
+  public func needsRimeDeploy(comparing other: IrisWuSettings) -> Bool {
+    associationPinyin != other.associationPinyin ||
+      jianTuan != other.jianTuan ||
+      ganGuan != other.ganGuan ||
+      qiuQuan != other.qiuQuan ||
+      daDang != other.daDang ||
+      zouJiu != other.zouJiu ||
+      liLyu != other.liLyu ||
+      maMo != other.maMo ||
+      guoGuo != other.guoGuo ||
+      waMai != other.waMai ||
+      siShu != other.siShu ||
+      uenAbbrev != other.uenAbbrev ||
+      uRhymeVariantIndex != other.uRhymeVariantIndex ||
+      spellingHints != other.spellingHints
+  }
+
+  public func hasSameRimeConfig(as other: IrisWuSettings) -> Bool {
+    !needsRimeDeploy(comparing: other) &&
+      chineseStandardIndex == other.chineseStandardIndex &&
+      lumozyDefaultComment == other.lumozyDefaultComment
+  }
 }
 
 public enum IrisWuSettingsStore {
@@ -87,6 +181,15 @@ public enum IrisWuSettingsStore {
     static let uenAbbrev = "irisWu.uenAbbrev"
     static let uRhymeVariantIndex = "irisWu.uRhymeVariantIndex"
     static let spellingHints = "irisWu.spellingHints"
+    static let dedicatedApostropheKey = "irisWu.dedicatedApostropheKey"
+    static let lumozyAutoCap = "irisWu.lumozyAutoCap"
+    static let lumozyAutoSpace = "irisWu.lumozyAutoSpace"
+    static let lumozySmartSpaceFix = "irisWu.lumozySmartSpaceFix"
+    static let lumozyPunctEatSpace = "irisWu.lumozyPunctEatSpace"
+    static let lumozyDefaultComment = "irisWu.lumozyDefaultComment"
+    static let sessionDefaultsVersion = "irisWu.sessionDefaultsVersion"
+    static let updateDismissedVersion = "irisWu.updateDismissedVersion"
+    static let updateNotifiedVersion = "irisWu.updateNotifiedVersion"
   }
 
   /// 从 AppGroup UserDefaults 读取（缺省即上面的默认值）
@@ -109,13 +212,25 @@ public enum IrisWuSettingsStore {
     if let v = d.object(forKey: Keys.uenAbbrev) as? Bool { s.uenAbbrev = v }
     if let v = d.object(forKey: Keys.uRhymeVariantIndex) as? Int { s.uRhymeVariantIndex = clamp(v, 0, 4) }
     if let v = d.object(forKey: Keys.spellingHints) as? Int { s.spellingHints = clamp(v, 0, 10) }
-    return s
+    if let v = d.object(forKey: Keys.dedicatedApostropheKey) as? Bool { s.dedicatedApostropheKey = v }
+    if let v = d.object(forKey: Keys.lumozyAutoCap) as? Bool { s.lumozyAutoCap = v }
+    if let v = d.object(forKey: Keys.lumozyAutoSpace) as? Bool { s.lumozyAutoSpace = v }
+    if let v = d.object(forKey: Keys.lumozySmartSpaceFix) as? Bool { s.lumozySmartSpaceFix = v }
+    if let v = d.object(forKey: Keys.lumozyPunctEatSpace) as? Bool { s.lumozyPunctEatSpace = v }
+    if let v = d.object(forKey: Keys.lumozyDefaultComment) as? Bool { s.lumozyDefaultComment = v }
+    return s.normalized()
   }
 
-  public static func save(_ s: IrisWuSettings) {
+  public static func save(_ raw: IrisWuSettings) {
+    let s = raw.normalized()
+    let prev = load()
+    let sessionDefaultsChanged =
+      prev.defaultSchemaIndex != s.defaultSchemaIndex ||
+      prev.chineseStandardIndex != s.chineseStandardIndex ||
+      prev.lumozyDefaultComment != s.lumozyDefaultComment
     let d = UserDefaults.hamster
-    d.set(clamp(s.defaultSchemaIndex, 0, 1), forKey: Keys.defaultSchemaIndex)
-    d.set(clamp(s.chineseStandardIndex, 0, 6), forKey: Keys.chineseStandardIndex)
+    d.set(s.defaultSchemaIndex, forKey: Keys.defaultSchemaIndex)
+    d.set(s.chineseStandardIndex, forKey: Keys.chineseStandardIndex)
     d.set(s.associationPinyin, forKey: Keys.associationPinyin)
     d.set(s.jianTuan, forKey: Keys.jianTuan)
     d.set(s.ganGuan, forKey: Keys.ganGuan)
@@ -128,8 +243,42 @@ public enum IrisWuSettingsStore {
     d.set(s.waMai, forKey: Keys.waMai)
     d.set(s.siShu, forKey: Keys.siShu)
     d.set(s.uenAbbrev, forKey: Keys.uenAbbrev)
-    d.set(clamp(s.uRhymeVariantIndex, 0, 4), forKey: Keys.uRhymeVariantIndex)
-    d.set(clamp(s.spellingHints, 0, 10), forKey: Keys.spellingHints)
+    d.set(s.uRhymeVariantIndex, forKey: Keys.uRhymeVariantIndex)
+    d.set(s.spellingHints, forKey: Keys.spellingHints)
+    d.set(s.dedicatedApostropheKey, forKey: Keys.dedicatedApostropheKey)
+    d.set(s.lumozyAutoCap, forKey: Keys.lumozyAutoCap)
+    d.set(s.lumozyAutoSpace, forKey: Keys.lumozyAutoSpace)
+    d.set(s.lumozySmartSpaceFix, forKey: Keys.lumozySmartSpaceFix)
+    d.set(s.lumozyPunctEatSpace, forKey: Keys.lumozyPunctEatSpace)
+    d.set(s.lumozyDefaultComment, forKey: Keys.lumozyDefaultComment)
+    if sessionDefaultsChanged {
+      d.set(d.integer(forKey: Keys.sessionDefaultsVersion) + 1, forKey: Keys.sessionDefaultsVersion)
+    }
+  }
+
+  public static func bumpSessionDefaultsVersion() {
+    let d = UserDefaults.hamster
+    d.set(d.integer(forKey: Keys.sessionDefaultsVersion) + 1, forKey: Keys.sessionDefaultsVersion)
+  }
+
+  public static func sessionDefaultsVersion() -> Int {
+    UserDefaults.hamster.integer(forKey: Keys.sessionDefaultsVersion)
+  }
+
+  public static func dismissedUpdateVersion() -> String {
+    UserDefaults.hamster.string(forKey: Keys.updateDismissedVersion) ?? ""
+  }
+
+  public static func setDismissedUpdateVersion(_ version: String) {
+    UserDefaults.hamster.set(version, forKey: Keys.updateDismissedVersion)
+  }
+
+  public static func notifiedUpdateVersion() -> String {
+    UserDefaults.hamster.string(forKey: Keys.updateNotifiedVersion) ?? ""
+  }
+
+  public static func setNotifiedUpdateVersion(_ version: String) {
+    UserDefaults.hamster.set(version, forKey: Keys.updateNotifiedVersion)
   }
 
   private static func clamp(_ v: Int, _ lo: Int, _ hi: Int) -> Int {
@@ -251,7 +400,8 @@ public enum IrisWuSpellingAlgebra {
 /// 写入沙盒 userData 目录（主 App 部署使用），部署后由部署流程自动同步到 AppGroup 供键盘使用
 public enum IrisWuRimeConfigWriter {
   /// 生成 wugniu_suwu.custom.yaml 全文（YAML 单引号标量，规则行内无单引号，无需转义）
-  public static func customYamlText(_ s: IrisWuSettings) -> String {
+  public static func customYamlText(_ raw: IrisWuSettings) -> String {
+    let s = raw.normalized()
     var text = ""
     text += "# 小鸢吴语输入法Apple版：本文件由 App 根据设置自动生成，请勿手工修改\n"
     text += "patch:\n"
@@ -259,16 +409,30 @@ public enum IrisWuRimeConfigWriter {
     for line in IrisWuSpellingAlgebra.lines(s) {
       text += "    - '\(line)'\n"
     }
-    let hints = max(0, min(10, s.spellingHints))
-    text += "  translator/spelling_hints: \(hints)\n"
+    text += "  translator/spelling_hints: \(s.spellingHints)\n"
+    text += "  switches/@3/reset: \(s.chineseStandardIndex)\n"
     return text
   }
 
-  /// 写入沙盒 userData 目录，返回文件 URL
+  /// 生成 wugniu_lumozy.custom.yaml 全文
+  /// wugniu_lumozy.schema.yaml switches[1] 为 lumozy_comment（0 = 有註釋, 1 = 無註釋）
+  public static func lumozyCustomYamlText(_ raw: IrisWuSettings) -> String {
+    let s = raw.normalized()
+    let resetVal = s.lumozyDefaultComment ? 0 : 1
+    var text = ""
+    text += "# 小鸢吴语输入法Apple版：本文件由 App 根据设置自动生成，请勿手工修改\n"
+    text += "patch:\n"
+    text += "  switches/@1/reset: \(resetVal)\n"
+    return text
+  }
+
+  /// 写入沙盒 userData 目录，返回 wugniu_suwu.custom.yaml URL
   @discardableResult
   public static func writeUserConfig(_ s: IrisWuSettings) throws -> URL {
     let dir = FileManager.sandboxUserDataDirectory
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: nil)
+    let lumozyUrl = dir.appendingPathComponent("wugniu_lumozy.custom.yaml")
+    try lumozyCustomYamlText(s).data(using: .utf8)?.write(to: lumozyUrl, options: .atomic)
     let url = dir.appendingPathComponent("wugniu_suwu.custom.yaml")
     try customYamlText(s).data(using: .utf8)?.write(to: url, options: .atomic)
     return url

@@ -47,6 +47,11 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
 
   override open func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
+    let dedicatedApos = IrisWuSettingsStore.load().dedicatedApostropheKey
+    if dedicatedApos != lastDedicatedApostropheSetting {
+      lastDedicatedApostropheSetting = dedicatedApos
+      keyboardContext.triggerLayoutRefresh()
+    }
     setupRIME()
     viewWillSetupKeyboard()
     viewWillSyncWithContext()
@@ -417,6 +422,11 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
    */
   public lazy var rimeContext = RimeContext()
 
+  /// 小鸢吴语输入法Apple版：拼音文智能辅助（句首大写/词间空格/误触纠错/标点回吃）
+  public lazy var irisLumozyAssist = IrisLumozyAssist(controller: self)
+
+  private var lastDedicatedApostropheSetting: Bool = IrisWuSettingsStore.load().dedicatedApostropheKey
+
   // MARK: - Text And Selection, Implementations UITextInputDelegate
 
   /// 当文档中的选择即将发生变化时，通知输入委托。
@@ -429,6 +439,7 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
   override open func selectionDidChange(_ textInput: UITextInput?) {
     super.selectionDidChange(textInput)
     resetAutocomplete()
+    irisLumozyAssist.onFocusOrCursorChanged(userInputEmpty: rimeContext.isComposingEmpty)
   }
 
   /// 当 Document 中的 text 即将发生变化时，通知输入委托。
@@ -459,6 +470,7 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
     if !self.textDocumentProxy.hasText {
       self.rimeContext.reset()
     }
+    irisLumozyAssist.onFocusOrCursorChanged(userInputEmpty: rimeContext.isComposingEmpty)
   }
 
   // MARK: - Implementations KeyboardController
@@ -469,6 +481,7 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
 
   open func deleteBackward() {
     guard !rimeContext.userInputKey.isEmpty else {
+      irisLumozyAssist.onBeforeBackspaceKey()
       // 获取光标前后上下文，用于删除需要光标居中的符号
       let beforeInput = self.textDocumentProxy.documentContextBeforeInput ?? ""
       let afterInput = self.textDocumentProxy.documentContextAfterInput ?? ""
@@ -497,6 +510,9 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
 
     // 非九宫格处理
     rimeContext.deleteBackward()
+    if rimeContext.isComposingEmpty {
+      irisLumozyAssist.refreshAutoCap(userInputEmpty: true)
+    }
   }
 
   open func deleteBackward(times: Int) {
@@ -516,20 +532,28 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
         // 顶码上屏
         if keyboardContext.swipePaging {
           if let firstCandidate = self.rimeContext.suggestions.first {
-            self.textDocumentProxy.insertText(firstCandidate.text)
+            self.irisLumozyAssist.handleCommitString(firstCandidate.text) { text in
+              self.textDocumentProxy.insertText(text)
+            }
           }
         } else {
           if let commit = self.rimeContext.rimeContext?.commitTextPreview {
-            self.textDocumentProxy.insertText(commit)
+            self.irisLumozyAssist.handleCommitString(commit) { text in
+              self.textDocumentProxy.insertText(text)
+            }
           }
         }
         self.rimeContext.reset()
-        self.insertTextPatch(symbol.char)
+        if !self.irisLumozyAssist.handleIdlePunctuation(symbol.char) {
+          self.insertTextPatch(symbol.char)
+        }
       }
       return
     }
 
-    self.insertTextPatch(symbol.char)
+    if !irisLumozyAssist.handleIdlePunctuation(symbol.char) {
+      self.insertTextPatch(symbol.char)
+    }
   }
 
   open func insertText(_ text: String) {
@@ -538,11 +562,34 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
       return
     }
 
-    // 字母输入模式，不经过 rime 引擎
-    // if rimeContext.asciiMode {
-    //  textDocumentProxy.insertText(text)
-    //  return
-    // }
+    irisLumozyAssist.cancelFlashIfNeeded()
+
+    // 独立/共享小撇键（U+0027）：
+    // - 吴语拼音文下永久接入 Rime 参与输入与选词（词首第1调 / 特定声母阴调）
+    // - 吴语混合腔下组词期充当音节分隔符送入 Rime，空闲态直接上屏标准 '\''
+    if text == "'" {
+      if rimeContext.isLumozyActive && !rimeContext.asciiMode {
+        if !rimeContext.tryHandleInputText("'") {
+          insertTextPatch("'")
+        }
+        return
+      }
+      if rimeContext.isSuwuActive && !rimeContext.asciiMode {
+        if !rimeContext.isComposingEmpty {
+          if !rimeContext.tryHandleInputText("'") {
+            insertTextPatch("'")
+          }
+        } else {
+          insertTextPatch("'")
+        }
+        return
+      }
+    }
+
+    // 拼音文空闲态单字符标点交由智能辅助处理（回吃前导空格 / 补齐后置空格）
+    if rimeContext.isComposingEmpty, text.count == 1, irisLumozyAssist.handleIdlePunctuation(text) {
+      return
+    }
 
     // rime 引擎处理
     let handled = rimeContext.tryHandleInputText(text)
@@ -550,6 +597,9 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
       Logger.statistics.error("try handle input text: \(text), handle false")
       insertTextPatch(text)
       return
+    }
+    if !rimeContext.isComposingEmpty {
+      irisLumozyAssist.manualCapsOverride = false
     }
   }
 
@@ -571,6 +621,7 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
   }
 
   open func setKeyboardCase(_ casing: KeyboardCase) {
+    irisLumozyAssist.onManualCapsChanged(newCase: casing)
     if keyboardContext.keyboardType.isChinesePrimaryKeyboard {
       keyboardContext.setKeyboardType(.chinese(casing))
       return
@@ -598,6 +649,12 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
   }
 
   open func insertRimeKeyCode(_ keyCode: Int32) {
+    if keyCode == XK_space, rimeContext.isComposingEmpty, irisLumozyAssist.onIdleSpacePressed() {
+      return
+    }
+    if keyCode == XK_Return, rimeContext.isComposingEmpty {
+      irisLumozyAssist.onBeforeReturnKey()
+    }
     guard rimeContext.tryHandleInputCode(keyCode) else {
       tryHandleSpecificCode(keyCode)
       return
@@ -828,30 +885,43 @@ private extension KeyboardInputViewController {
    RIME 引擎设置
    */
   func setupRIME() {
+    Task { @MainActor in
+      rimeContext.onSchemaDidChange = { [weak self] schemaId in
+        guard let self = self else { return }
+        let lumozy = (schemaId == "wugniu_lumozy")
+        if self.keyboardContext.isLumozySchemaActive != lumozy {
+          self.keyboardContext.isLumozySchemaActive = lumozy
+          self.keyboardContext.triggerLayoutRefresh()
+        }
+        self.irisLumozyAssist.onFocusOrCursorChanged(userInputEmpty: self.rimeContext.isComposingEmpty)
+      }
+    }
+
     // 异步 RIME 引擎启动
     Task.detached { [unowned self] in
-//      if await rimeContext.isRunning {
-//        Logger.statistics.debug("shutdown rime engine")
-//        // 这里关闭引擎是为了使 RIME 内存中的自造词落盘。
-//        await shutdownRIME()
-//      }
+      if await rimeContext.isRunning {
+        if UserDefaults.hamster.overrideRimeDirectory {
+          UserDefaults.hamster.overrideRimeDirectory = false
+          await MainActor.run {
+            self.shutdownRIME()
+          }
+        } else {
+          await MainActor.run {
+            self.rimeContext.applyIrisWuSessionDefaultsIfNeeded()
+            let lumozy = self.rimeContext.isLumozyActive
+            if self.keyboardContext.isLumozySchemaActive != lumozy {
+              self.keyboardContext.isLumozySchemaActive = lumozy
+              self.keyboardContext.triggerLayoutRefresh()
+            }
+            self.irisLumozyAssist.onFocusOrCursorChanged(userInputEmpty: self.rimeContext.isComposingEmpty)
+          }
+          return
+        }
+      }
 
-      // 检测是否需要覆盖 RIME 目录
-      // let overrideRimeDirectory = UserDefaults.hamster.overrideRimeDirectory
-
-      // 检测对 appGroup 路径下是否有写入权限，如果没有写入权限，则需要将 appGroup 下文件复制到键盘的 Sandbox 路径下
-//      if await !self.hasFullAccess {
-//        do {
-//          try FileManager.syncAppGroupUserDataDirectoryToSandbox(override: overrideRimeDirectory)
-//
-//          // 注意：如果没有开启键盘完全访问权限，则无权对 UserDefaults.hamster 写入
-//          UserDefaults.hamster.overrideRimeDirectory = false
-//        } catch {
-//          Logger.statistics.error("FileManager.syncAppGroupUserDataDirectoryToSandbox(override: \(overrideRimeDirectory)) error: \(error.localizedDescription)")
-//        }
-//      }
-
-      guard await !rimeContext.isRunning else { return }
+      if UserDefaults.hamster.overrideRimeDirectory {
+        UserDefaults.hamster.overrideRimeDirectory = false
+      }
 
       if let maximumNumberOfCandidateWords = await keyboardContext.hamsterConfiguration?.rime?.maximumNumberOfCandidateWords {
         await rimeContext.setMaximumNumberOfCandidateWords(maximumNumberOfCandidateWords)
@@ -865,6 +935,15 @@ private extension KeyboardInputViewController {
 
       let simplifiedModeKey = await keyboardContext.hamsterConfiguration?.rime?.keyValueOfSwitchSimplifiedAndTraditional ?? ""
       await rimeContext.syncTraditionalSimplifiedChineseMode(simplifiedModeKey: simplifiedModeKey)
+
+      await MainActor.run {
+        let lumozy = self.rimeContext.isLumozyActive
+        if self.keyboardContext.isLumozySchemaActive != lumozy {
+          self.keyboardContext.isLumozySchemaActive = lumozy
+          self.keyboardContext.triggerLayoutRefresh()
+        }
+        self.irisLumozyAssist.onFocusOrCursorChanged(userInputEmpty: self.rimeContext.isComposingEmpty)
+      }
     }
   }
 
@@ -898,7 +977,9 @@ private extension KeyboardInputViewController {
 
           // 写入 userInputKey
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {
-            self.insertTextPatch(commitText)
+            self.irisLumozyAssist.handleCommitString(commitText) { text in
+              self.insertTextPatch(text)
+            }
           }
         }
 

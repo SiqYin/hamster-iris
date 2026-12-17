@@ -183,6 +183,13 @@ open class StandardKeyboardBehavior: KeyboardBehavior {
     switch action {
     case .keyboardType(let type): return type.shouldSwitchToPreferredKeyboardType
     case .shift: return true
+    case .character("'"):
+      if keyboardContext.isLumozySchemaActive,
+         keyboardContext.keyboardType.isChinesePrimaryKeyboard(.uppercased)
+      {
+        return false
+      }
+      return gesture == .release && keyboardContext.keyboardType != keyboardContext.preferredKeyboardType
     default: return gesture == .release && keyboardContext.keyboardType != keyboardContext.preferredKeyboardType
     }
   }

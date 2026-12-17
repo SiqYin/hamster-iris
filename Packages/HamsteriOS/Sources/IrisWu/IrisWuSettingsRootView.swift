@@ -2,15 +2,18 @@
 //  IrisWuSettingsRootView.swift
 //  小鸢吴语输入法Apple版设置页（App 内）
 //
-//  控件对应关系（与需求逐条对照）：
+//  控件对应关系：
 //  1. 界面语言随系统（简体中文/繁體中文/English/日本語），见 IrisWuL10n
-//  2. 滑块「默认输入方案」：左 吴语混合腔 / 右 吴语拼音文，默认 吴语混合腔
-//  3. 滑块「默认汉字标准」：Rime繁体 吴语汉字 香港繁体 台湾正体 日本新字体 大陆简体 雪萤汉字，默认 吴语汉字，下方小字介绍
-//  4. 按钮「兼容吴语协会拼音」默认打开
-//  5. 变体合并开关 11 个，默认全部打开
-//  6. 滑块「u韵变体」：依苏州 依评弹音 依苏沪混合腔 依上海 兼容，默认 兼容
-//  7. 行「注拼音字数」输入框默认 1，下方备注 0-10、0 即不备注
-//  8. 容差 au=>ao、ao=>oa 不提供开关（永不启用）；oe=>eo 由方案定制生成器默认启用
+//  2. 气泡二选一「默认输入方案」：左 吴语混合腔 / 右 吴语拼音文，默认 吴语混合腔
+//  3. 气泡二选一「拼音文默认汉字注释」：左 有汉字注释 / 右 无汉字注释，默认 有汉字注释
+//  4. 开关「独立小撇键（'）」：默认开启
+//  5. 拼音文智能辅助 4 个独立开关：句首自动大写、词间自动空格、误按空格自动纠错、标点前回吃空格，默认全开
+//  6. 无极分段滑轨「默认汉字标准」：Rime繁体 吴语汉字 香港繁体 台湾正体 日本新字体 大陆简体 雪萤汉字，默认 吴语汉字
+//  7. 兼容吴语协会拼音 + 变体合并开关 11 个，默认全开
+//  8. 无极分段滑轨「u韵变体」：依苏州 依评弹音 依苏沪混合腔 依上海 兼容，默认 兼容
+//  9. 行「注拼音字数」输入框默认 1（0-10，输入即实时生效）
+// 10. 小按钮「恢复出厂设定」，点击弹窗确认后恢复全部出厂默认值并实时重新部署
+// 11. 移除手动「应用并重新部署」按钮：任何修改自动实时保存并在后台防抖部署生效
 //
 
 import HamsterKit
@@ -24,17 +27,54 @@ enum IrisWuPalette {
   static let footnote = UIColor(red: 0x5B / 255.0, green: 0x7F / 255.0, blue: 0x9E / 255.0, alpha: 1)
 }
 
-// MARK: - 行模型
+// MARK: - 行与分区标识
+
+enum IrisWuControlId {
+  case defaultSchemaPill
+  case lumozyCommentPill
+  case chineseStandardSlider
+  case uRhymeSlider
+  case dedicatedApostrophe
+  case lumozyAutoCap
+  case lumozyAutoSpace
+  case lumozySmartSpaceFix
+  case lumozyPunctEatSpace
+  case associationPinyin
+  case jianTuan
+  case ganGuan
+  case qiuQuan
+  case daDang
+  case zouJiu
+  case liLyu
+  case maMo
+  case guoGuo
+  case waMai
+  case siShu
+  case uenAbbrev
+  case spellingHintsField
+  case resetFactoryButton
+}
 
 struct IrisWuRow {
   enum Kind {
-    case slider(labels: [String], index: Int, labelFontSize: CGFloat)
-    case toggle(title: String, detail: String?, isOn: Bool)
-    case numberField(value: Int, placeholder: String)
-    case apply(title: String)
+    case pillToggle(id: IrisWuControlId, titles: [String], index: Int)
+    case continuousSlider(id: IrisWuControlId, labels: [String], index: Int, labelFontSize: CGFloat)
+    case toggle(id: IrisWuControlId, title: String, detail: String?, isOn: Bool)
+    case numberField(id: IrisWuControlId, value: Int, placeholder: String)
+    case reset(id: IrisWuControlId, title: String)
   }
 
   let kind: Kind
+
+  var controlId: IrisWuControlId {
+    switch kind {
+    case let .pillToggle(id, _, _): return id
+    case let .continuousSlider(id, _, _, _): return id
+    case let .toggle(id, _, _, _): return id
+    case let .numberField(id, _, _): return id
+    case let .reset(id, _): return id
+    }
+  }
 }
 
 struct IrisWuSectionModel {
@@ -43,39 +83,75 @@ struct IrisWuSectionModel {
   let rows: [IrisWuRow]
 }
 
-// MARK: - 滑块行（StepSlider）
+// MARK: - 气泡二选一单元格
 
-class IrisWuSliderCell: NibLessTableViewCell {
-  static let identifier = "IrisWuSliderCell"
+class IrisWuPillToggleCell: NibLessTableViewCell {
+  static let identifier = "IrisWuPillToggleCell"
 
-  private let slider = StepSlider(frame: .zero)
-  private var onChange: ((Int) -> Void)? = nil
+  private let pill = IrisWuPillSegmentedToggle(frame: .zero)
+  private var onChange: ((Int) -> Void)?
 
   override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
     selectionStyle = .none
     backgroundColor = .clear
 
-    slider.enableHapticFeedback = true
-    slider.trackHeight = 4
-    slider.trackCircleRadius = 5
-    slider.sliderCircleRadius = 11
-    slider.trackColor = IrisWuPalette.footnote.withAlphaComponent(0.35)
-    slider.sliderCircleColor = IrisWuPalette.accent
-    slider.tintColor = IrisWuPalette.accent
-    slider.labelColor = IrisWuPalette.footnote
-    slider.labelFont = .systemFont(ofSize: 11)
-    slider.labelOffset = 12
-    slider.adjustLabel = true
+    pill.translatesAutoresizingMaskIntoConstraints = false
+    pill.onSelectionChanged = { [weak self] idx in
+      self?.onChange?(idx)
+    }
+
+    contentView.addSubview(pill)
+    NSLayoutConstraint.activate([
+      pill.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
+      pill.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+      pill.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+      pill.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+      pill.heightAnchor.constraint(equalToConstant: 46),
+    ])
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  func update(titles: [String], index: Int, onChange: ((Int) -> Void)?) {
+    self.onChange = nil
+    pill.configure(titles: titles, selectedIndex: index)
+    self.onChange = onChange
+  }
+
+  func setSelectedIndex(_ index: Int, animated: Bool) {
+    pill.setSelectedIndex(index, animated: animated)
+  }
+}
+
+// MARK: - 无极连续滑轨单元格
+
+class IrisWuContinuousSliderCell: NibLessTableViewCell {
+  static let identifier = "IrisWuContinuousSliderCell"
+
+  private let slider = IrisWuContinuousSegmentSlider(frame: .zero)
+  private var onChange: ((Int) -> Void)?
+
+  override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+    super.init(style: style, reuseIdentifier: reuseIdentifier)
+    selectionStyle = .none
+    backgroundColor = .clear
+
     slider.translatesAutoresizingMaskIntoConstraints = false
-    slider.addTarget(self, action: #selector(sliderValueChanged), for: .valueChanged)
+    slider.onSelectionChanged = { [weak self] idx in
+      self?.onChange?(idx)
+    }
 
     contentView.addSubview(slider)
     NSLayoutConstraint.activate([
-      slider.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
+      slider.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+      slider.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
       slider.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
       slider.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-      slider.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
+      slider.heightAnchor.constraint(greaterThanOrEqualToConstant: 66),
     ])
   }
 
@@ -86,18 +162,16 @@ class IrisWuSliderCell: NibLessTableViewCell {
 
   func update(labels: [String], index: Int, labelFontSize: CGFloat, onChange: ((Int) -> Void)?) {
     self.onChange = nil
-    slider.labelFont = .systemFont(ofSize: labelFontSize)
-    slider.setLabels(labels)
-    slider.setIndex(UInt(index))
+    slider.configure(labels: labels, selectedIndex: index, labelFontSize: labelFontSize)
     self.onChange = onChange
   }
 
-  @objc private func sliderValueChanged() {
-    onChange?(Int(slider.index))
+  func setSelectedIndex(_ index: Int, animated: Bool) {
+    slider.setSelectedIndex(index, animated: animated)
   }
 }
 
-// MARK: - 开关行
+// MARK: - 开关单元格
 
 class IrisWuToggleCell: NibLessTableViewCell {
   static let identifier = "IrisWuToggleCell"
@@ -118,8 +192,7 @@ class IrisWuToggleCell: NibLessTableViewCell {
   }()
 
   private let toggle = UISwitch()
-
-  private var onChange: ((Bool) -> Void)? = nil
+  private var onChange: ((Bool) -> Void)?
 
   override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -159,12 +232,16 @@ class IrisWuToggleCell: NibLessTableViewCell {
     self.onChange = onChange
   }
 
+  func setIsOn(_ isOn: Bool, animated: Bool) {
+    toggle.setOn(isOn, animated: animated)
+  }
+
   @objc private func toggleChanged() {
     onChange?(toggle.isOn)
   }
 }
 
-// MARK: - 数字输入行
+// MARK: - 数字输入单元格（输入即实时生效）
 
 class IrisWuNumberFieldCell: NibLessTableViewCell, UITextFieldDelegate {
   static let identifier = "IrisWuNumberFieldCell"
@@ -177,18 +254,19 @@ class IrisWuNumberFieldCell: NibLessTableViewCell, UITextFieldDelegate {
     return f
   }()
 
-  private var onChange: ((Int) -> Void)? = nil
+  private var onChange: ((Int) -> Void)?
 
   override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
     selectionStyle = .none
     field.delegate = self
     field.translatesAutoresizingMaskIntoConstraints = false
+    field.addTarget(self, action: #selector(fieldEditingChanged), for: .editingChanged)
     field.addTarget(self, action: #selector(fieldEditingDidEnd), for: .editingDidEnd)
 
     let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
     let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-    let done = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(doneTapped))
+    let done = UIBarButtonItem(title: IrisWuL10n.fieldDone, style: .done, target: self, action: #selector(doneTapped))
     toolbar.items = [flex, done]
     toolbar.sizeToFit()
     field.inputAccessoryView = toolbar
@@ -207,15 +285,27 @@ class IrisWuNumberFieldCell: NibLessTableViewCell, UITextFieldDelegate {
     fatalError("init(coder:) has not been implemented")
   }
 
-  func update(value: Int, placeholder: String, onChange: ((Int) -> Void)?) {
+  func update(value: Int, placeholder: String, forceText: Bool = false, onChange: ((Int) -> Void)?) {
     self.onChange = nil
-    field.text = String(value)
+    if forceText || !field.isFirstResponder {
+      field.text = String(value)
+    }
     field.placeholder = placeholder
     self.onChange = onChange
   }
 
   @objc private func doneTapped() {
     field.endEditing(true)
+  }
+
+  @objc private func fieldEditingChanged() {
+    let raw = field.text ?? ""
+    guard !raw.isEmpty, let value = Int(raw) else { return }
+    let clamped = max(0, min(10, value))
+    if value != clamped {
+      field.text = String(clamped)
+    }
+    onChange?(clamped)
   }
 
   @objc private func fieldEditingDidEnd() {
@@ -231,33 +321,36 @@ class IrisWuNumberFieldCell: NibLessTableViewCell, UITextFieldDelegate {
   }
 }
 
-// MARK: - 应用按钮行
+// MARK: - 恢复出厂设定小按钮单元格
 
-class IrisWuApplyCell: NibLessTableViewCell {
-  static let identifier = "IrisWuApplyCell"
+class IrisWuResetCell: NibLessTableViewCell {
+  static let identifier = "IrisWuResetCell"
 
   private let button = UIButton(type: .system)
-  private var onApply: (() -> Void)? = nil
+  private var onReset: (() -> Void)?
 
   override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
     selectionStyle = .none
     backgroundColor = .clear
 
-    button.backgroundColor = IrisWuPalette.deep
-    button.setTitleColor(.white, for: .normal)
-    button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
+    button.backgroundColor = IrisWuControlColors.pillTrack.withAlphaComponent(0.6)
+    button.setTitleColor(IrisWuControlColors.sliderSelectedLabel, for: .normal)
+    button.titleLabel?.font = .systemFont(ofSize: 15, weight: .medium)
     button.layer.cornerRadius = 10
+    button.layer.borderWidth = 1
+    button.layer.borderColor = IrisWuControlColors.pillBorder.cgColor
+    button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 20, bottom: 8, right: 20)
     button.translatesAutoresizingMaskIntoConstraints = false
-    button.addTarget(self, action: #selector(applyTapped), for: .touchUpInside)
+    button.addTarget(self, action: #selector(resetTapped), for: .touchUpInside)
 
     contentView.addSubview(button)
     NSLayoutConstraint.activate([
-      button.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
-      button.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
-      button.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-      button.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-      button.heightAnchor.constraint(equalToConstant: 44),
+      button.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
+      button.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+      button.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+      button.heightAnchor.constraint(equalToConstant: 38),
+      button.widthAnchor.constraint(greaterThanOrEqualToConstant: 180),
     ])
   }
 
@@ -266,13 +359,18 @@ class IrisWuApplyCell: NibLessTableViewCell {
     fatalError("init(coder:) has not been implemented")
   }
 
-  func update(title: String, onApply: (() -> Void)?) {
-    button.setTitle(title, for: .normal)
-    self.onApply = onApply
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    button.layer.borderColor = IrisWuControlColors.pillBorder.cgColor
   }
 
-  @objc private func applyTapped() {
-    onApply?()
+  func update(title: String, onReset: (() -> Void)?) {
+    button.setTitle(title, for: .normal)
+    self.onReset = onReset
+  }
+
+  @objc private func resetTapped() {
+    onReset?()
   }
 }
 
@@ -280,7 +378,7 @@ class IrisWuApplyCell: NibLessTableViewCell {
 
 class IrisWuSettingsRootView: NibLessView {
   var onSettingsChanged: ((IrisWuSettings) -> Void)?
-  var onApply: (() -> Void)?
+  var onResetFactory: (() -> Void)?
 
   private var settings: IrisWuSettings {
     didSet {
@@ -294,12 +392,14 @@ class IrisWuSettingsRootView: NibLessView {
 
   private lazy var tableView: UITableView = {
     let t = UITableView(frame: .zero, style: .insetGrouped)
-    t.register(IrisWuSliderCell.self, forCellReuseIdentifier: IrisWuSliderCell.identifier)
+    t.register(IrisWuPillToggleCell.self, forCellReuseIdentifier: IrisWuPillToggleCell.identifier)
+    t.register(IrisWuContinuousSliderCell.self, forCellReuseIdentifier: IrisWuContinuousSliderCell.identifier)
     t.register(IrisWuToggleCell.self, forCellReuseIdentifier: IrisWuToggleCell.identifier)
     t.register(IrisWuNumberFieldCell.self, forCellReuseIdentifier: IrisWuNumberFieldCell.identifier)
-    t.register(IrisWuApplyCell.self, forCellReuseIdentifier: IrisWuApplyCell.identifier)
+    t.register(IrisWuResetCell.self, forCellReuseIdentifier: IrisWuResetCell.identifier)
     t.dataSource = self
     t.delegate = self
+    t.keyboardDismissMode = .onDrag
     t.sectionFooterHeight = UITableView.automaticDimension
     t.estimatedSectionFooterHeight = 44
     t.backgroundColor = .systemGroupedBackground
@@ -322,77 +422,148 @@ class IrisWuSettingsRootView: NibLessView {
     tableView.fillSuperview()
   }
 
+  /// 外部重置（如恢复出厂设定）时同步更新数据与全部可见控件状态（支持平滑过渡动画）
+  func applySettings(_ newSettings: IrisWuSettings, animated: Bool) {
+    endEditing(true)
+    settings = newSettings
+    sections = Self.buildSections(settings: newSettings)
+
+    for cell in tableView.visibleCells {
+      guard let indexPath = tableView.indexPath(for: cell),
+            indexPath.section < sections.count,
+            indexPath.row < sections[indexPath.section].rows.count
+      else { continue }
+      let row = sections[indexPath.section].rows[indexPath.row]
+      switch row.kind {
+      case let .pillToggle(_, _, index):
+        (cell as? IrisWuPillToggleCell)?.setSelectedIndex(index, animated: animated)
+      case let .continuousSlider(_, _, index, _):
+        (cell as? IrisWuContinuousSliderCell)?.setSelectedIndex(index, animated: animated)
+      case let .toggle(_, _, _, isOn):
+        (cell as? IrisWuToggleCell)?.setIsOn(isOn, animated: animated)
+      case let .numberField(_, value, placeholder):
+        (cell as? IrisWuNumberFieldCell)?.update(value: value, placeholder: placeholder, forceText: true) { [weak self] newValue in
+          self?.settings.spellingHints = newValue
+        }
+      case .reset:
+        break
+      }
+    }
+  }
+
   private static func buildSections(settings: IrisWuSettings) -> [IrisWuSectionModel] {
     return [
-      // 2. 默认输入方案（默认：吴语混合腔）
+      // 1. 默认输入方案（气泡状二选一：吴语混合腔 / 吴语拼音文）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionSchema,
         footer: IrisWuL10n.footerSchema,
         rows: [
-          IrisWuRow(kind: .slider(
-            labels: [IrisWuL10n.schemaSuwu, IrisWuL10n.schemaLumozy],
-            index: settings.defaultSchemaIndex,
-            labelFontSize: 13
+          IrisWuRow(kind: .pillToggle(
+            id: .defaultSchemaPill,
+            titles: [IrisWuL10n.schemaSuwu, IrisWuL10n.schemaLumozy],
+            index: settings.defaultSchemaIndex
           )),
         ]
       ),
-      // 3. 默认汉字标准（默认：吴语汉字）+ 介绍小字
+      // 2. 拼音文默认汉字注释（气泡状二选一：有汉字注释 / 无汉字注释，出厂默认有）
+      IrisWuSectionModel(
+        header: IrisWuL10n.sectionLumozyComment,
+        footer: IrisWuL10n.footerLumozyComment,
+        rows: [
+          IrisWuRow(kind: .pillToggle(
+            id: .lumozyCommentPill,
+            titles: [IrisWuL10n.lumozyCommentOn, IrisWuL10n.lumozyCommentOff],
+            index: settings.lumozyDefaultComment ? 0 : 1
+          )),
+        ]
+      ),
+      // 3. 键盘布局（独立小撇键开关）
+      IrisWuSectionModel(
+        header: IrisWuL10n.sectionKeyboardLayout,
+        footer: nil,
+        rows: [
+          IrisWuRow(kind: .toggle(
+            id: .dedicatedApostrophe,
+            title: IrisWuL10n.tDedicatedApostrophe,
+            detail: IrisWuL10n.dDedicatedApostrophe,
+            isOn: settings.dedicatedApostropheKey
+          )),
+        ]
+      ),
+      // 4. 拼音文智能辅助（4 个独立开关，默认全开）
+      IrisWuSectionModel(
+        header: IrisWuL10n.sectionLumozyAssist,
+        footer: IrisWuL10n.footerLumozyAssist,
+        rows: [
+          IrisWuRow(kind: .toggle(id: .lumozyAutoCap, title: IrisWuL10n.tLumozyAutoCap, detail: IrisWuL10n.dLumozyAutoCap, isOn: settings.lumozyAutoCap)),
+          IrisWuRow(kind: .toggle(id: .lumozyAutoSpace, title: IrisWuL10n.tLumozyAutoSpace, detail: IrisWuL10n.dLumozyAutoSpace, isOn: settings.lumozyAutoSpace)),
+          IrisWuRow(kind: .toggle(id: .lumozySmartSpaceFix, title: IrisWuL10n.tLumozySmartSpaceFix, detail: IrisWuL10n.dLumozySmartSpaceFix, isOn: settings.lumozySmartSpaceFix)),
+          IrisWuRow(kind: .toggle(id: .lumozyPunctEatSpace, title: IrisWuL10n.tLumozyPunctEatSpace, detail: IrisWuL10n.dLumozyPunctEatSpace, isOn: settings.lumozyPunctEatSpace)),
+        ]
+      ),
+      // 5. 默认汉字标准（无刻度连续分段滑轨，默认 index 1 吴语汉字）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionStandard,
         footer: IrisWuL10n.captionWyHanzi,
         rows: [
-          IrisWuRow(kind: .slider(
+          IrisWuRow(kind: .continuousSlider(
+            id: .chineseStandardSlider,
             labels: IrisWuL10n.charsetOptions,
             index: settings.chineseStandardIndex,
             labelFontSize: 10
           )),
         ]
       ),
-      // 4. 兼容吴语协会拼音 + 5. 变体合并开关 11 个（默认全开）
+      // 6. 拼音变体（12 个开关，默认全开）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionVariants,
         footer: IrisWuL10n.footerVariants,
         rows: [
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tAssociation, detail: IrisWuL10n.dAssociation, isOn: settings.associationPinyin)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tJianTuan, detail: IrisWuL10n.dJianTuan, isOn: settings.jianTuan)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tGanGuan, detail: IrisWuL10n.dGanGuan, isOn: settings.ganGuan)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tQiuQuan, detail: IrisWuL10n.dQiuQuan, isOn: settings.qiuQuan)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tDaDang, detail: IrisWuL10n.dDaDang, isOn: settings.daDang)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tZouJiu, detail: IrisWuL10n.dZouJiu, isOn: settings.zouJiu)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tLiLyu, detail: IrisWuL10n.dLiLyu, isOn: settings.liLyu)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tMaMo, detail: IrisWuL10n.dMaMo, isOn: settings.maMo)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tGuoGuo, detail: IrisWuL10n.dGuoGuo, isOn: settings.guoGuo)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tWaMai, detail: IrisWuL10n.dWaMai, isOn: settings.waMai)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tSiShu, detail: IrisWuL10n.dSiShu, isOn: settings.siShu)),
-          IrisWuRow(kind: .toggle(title: IrisWuL10n.tUenAbbrev, detail: IrisWuL10n.dUenAbbrev, isOn: settings.uenAbbrev)),
+          IrisWuRow(kind: .toggle(id: .associationPinyin, title: IrisWuL10n.tAssociation, detail: IrisWuL10n.dAssociation, isOn: settings.associationPinyin)),
+          IrisWuRow(kind: .toggle(id: .jianTuan, title: IrisWuL10n.tJianTuan, detail: IrisWuL10n.dJianTuan, isOn: settings.jianTuan)),
+          IrisWuRow(kind: .toggle(id: .ganGuan, title: IrisWuL10n.tGanGuan, detail: IrisWuL10n.dGanGuan, isOn: settings.ganGuan)),
+          IrisWuRow(kind: .toggle(id: .qiuQuan, title: IrisWuL10n.tQiuQuan, detail: IrisWuL10n.dQiuQuan, isOn: settings.qiuQuan)),
+          IrisWuRow(kind: .toggle(id: .daDang, title: IrisWuL10n.tDaDang, detail: IrisWuL10n.dDaDang, isOn: settings.daDang)),
+          IrisWuRow(kind: .toggle(id: .zouJiu, title: IrisWuL10n.tZouJiu, detail: IrisWuL10n.dZouJiu, isOn: settings.zouJiu)),
+          IrisWuRow(kind: .toggle(id: .liLyu, title: IrisWuL10n.tLiLyu, detail: IrisWuL10n.dLiLyu, isOn: settings.liLyu)),
+          IrisWuRow(kind: .toggle(id: .maMo, title: IrisWuL10n.tMaMo, detail: IrisWuL10n.dMaMo, isOn: settings.maMo)),
+          IrisWuRow(kind: .toggle(id: .guoGuo, title: IrisWuL10n.tGuoGuo, detail: IrisWuL10n.dGuoGuo, isOn: settings.guoGuo)),
+          IrisWuRow(kind: .toggle(id: .waMai, title: IrisWuL10n.tWaMai, detail: IrisWuL10n.dWaMai, isOn: settings.waMai)),
+          IrisWuRow(kind: .toggle(id: .siShu, title: IrisWuL10n.tSiShu, detail: IrisWuL10n.dSiShu, isOn: settings.siShu)),
+          IrisWuRow(kind: .toggle(id: .uenAbbrev, title: IrisWuL10n.tUenAbbrev, detail: IrisWuL10n.dUenAbbrev, isOn: settings.uenAbbrev)),
         ]
       ),
-      // 6. u韵变体（默认：兼容）
+      // 7. u韵变体（无刻度连续分段滑轨，默认 index 4 兼容）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionURhyme,
         footer: IrisWuL10n.footerURhyme,
         rows: [
-          IrisWuRow(kind: .slider(
+          IrisWuRow(kind: .continuousSlider(
+            id: .uRhymeSlider,
             labels: IrisWuL10n.uRhymeOptions,
             index: settings.uRhymeVariantIndex,
             labelFontSize: 11
           )),
         ]
       ),
-      // 7. 注拼音字数（默认 1）
+      // 8. 注拼音字数（默认 1，输入即实时更新）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionHints,
         footer: IrisWuL10n.captionHints,
         rows: [
-          IrisWuRow(kind: .numberField(value: settings.spellingHints, placeholder: IrisWuL10n.hintsPlaceholder)),
+          IrisWuRow(kind: .numberField(
+            id: .spellingHintsField,
+            value: settings.spellingHints,
+            placeholder: IrisWuL10n.hintsPlaceholder
+          )),
         ]
       ),
-      // 应用按钮
+      // 9. 恢复出厂设定 + 实时生效说明
       IrisWuSectionModel(
         header: nil,
         footer: IrisWuL10n.footerApply,
         rows: [
-          IrisWuRow(kind: .apply(title: IrisWuL10n.applyButton)),
+          IrisWuRow(kind: .reset(id: .resetFactoryButton, title: IrisWuL10n.resetFactoryButton)),
         ]
       ),
     ]
@@ -414,23 +585,31 @@ extension IrisWuSettingsRootView: UITableViewDataSource {
     let row = sections[indexPath.section].rows[indexPath.row]
 
     switch row.kind {
-    case let .slider(labels, index, labelFontSize):
-      let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuSliderCell.identifier, for: indexPath)
-      guard let sliderCell = cell as? IrisWuSliderCell else { return cell }
+    case let .pillToggle(id, titles, index):
+      let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuPillToggleCell.identifier, for: indexPath)
+      guard let pillCell = cell as? IrisWuPillToggleCell else { return cell }
+      pillCell.update(titles: titles, index: index) { [weak self] newIndex in
+        self?.handleSelectionChange(id: id, index: newIndex)
+      }
+      return pillCell
+
+    case let .continuousSlider(id, labels, index, labelFontSize):
+      let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuContinuousSliderCell.identifier, for: indexPath)
+      guard let sliderCell = cell as? IrisWuContinuousSliderCell else { return cell }
       sliderCell.update(labels: labels, index: index, labelFontSize: labelFontSize) { [weak self] newIndex in
-        self?.handleSliderChange(section: indexPath.section, index: newIndex)
+        self?.handleSelectionChange(id: id, index: newIndex)
       }
       return sliderCell
 
-    case let .toggle(title, detail, isOn):
+    case let .toggle(id, title, detail, isOn):
       let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuToggleCell.identifier, for: indexPath)
       guard let toggleCell = cell as? IrisWuToggleCell else { return cell }
       toggleCell.update(title: title, detail: detail, isOn: isOn) { [weak self] newValue in
-        self?.handleToggleChange(section: indexPath.section, row: indexPath.row, value: newValue)
+        self?.handleToggleChange(id: id, value: newValue)
       }
       return toggleCell
 
-    case let .numberField(value, placeholder):
+    case let .numberField(_, value, placeholder):
       let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuNumberFieldCell.identifier, for: indexPath)
       guard let fieldCell = cell as? IrisWuNumberFieldCell else { return cell }
       fieldCell.update(value: value, placeholder: placeholder) { [weak self] newValue in
@@ -438,13 +617,13 @@ extension IrisWuSettingsRootView: UITableViewDataSource {
       }
       return fieldCell
 
-    case let .apply(title):
-      let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuApplyCell.identifier, for: indexPath)
-      guard let applyCell = cell as? IrisWuApplyCell else { return cell }
-      applyCell.update(title: title) { [weak self] in
-        self?.onApply?()
+    case let .reset(_, title):
+      let cell = tableView.dequeueReusableCell(withIdentifier: IrisWuResetCell.identifier, for: indexPath)
+      guard let resetCell = cell as? IrisWuResetCell else { return cell }
+      resetCell.update(title: title) { [weak self] in
+        self?.onResetFactory?()
       }
-      return applyCell
+      return resetCell
     }
   }
 }
@@ -480,37 +659,43 @@ extension IrisWuSettingsRootView: UITableViewDelegate {
 // MARK: - 变更分发
 
 extension IrisWuSettingsRootView {
-  /// 滑块变更：0 默认输入方案 / 1 默认汉字标准 / 3 u韵变体
-  private func handleSliderChange(section: Int, index: Int) {
-    switch section {
-    case 0:
+  private func handleSelectionChange(id: IrisWuControlId, index: Int) {
+    switch id {
+    case .defaultSchemaPill:
       settings.defaultSchemaIndex = index
-    case 1:
+    case .lumozyCommentPill:
+      settings.lumozyDefaultComment = (index == 0)
+    case .chineseStandardSlider:
       settings.chineseStandardIndex = index
-    case 3:
+    case .uRhymeSlider:
       settings.uRhymeVariantIndex = index
     default:
       break
     }
+    sections = Self.buildSections(settings: settings)
   }
 
-  /// 开关变更：第 2 区 0 兼容协会拼音 / 1 尖团 / 2 干官 / 3 求拳 / 4 打党 / 5 走酒 / 6 李旅 / 7 麻摩 / 8 郭国 / 9 袜麦 / 10 司书 / 11 uen
-  private func handleToggleChange(section: Int, row: Int, value: Bool) {
-    guard section == 2 else { return }
-    switch row {
-    case 0: settings.associationPinyin = value
-    case 1: settings.jianTuan = value
-    case 2: settings.ganGuan = value
-    case 3: settings.qiuQuan = value
-    case 4: settings.daDang = value
-    case 5: settings.zouJiu = value
-    case 6: settings.liLyu = value
-    case 7: settings.maMo = value
-    case 8: settings.guoGuo = value
-    case 9: settings.waMai = value
-    case 10: settings.siShu = value
-    case 11: settings.uenAbbrev = value
+  private func handleToggleChange(id: IrisWuControlId, value: Bool) {
+    switch id {
+    case .dedicatedApostrophe: settings.dedicatedApostropheKey = value
+    case .lumozyAutoCap: settings.lumozyAutoCap = value
+    case .lumozyAutoSpace: settings.lumozyAutoSpace = value
+    case .lumozySmartSpaceFix: settings.lumozySmartSpaceFix = value
+    case .lumozyPunctEatSpace: settings.lumozyPunctEatSpace = value
+    case .associationPinyin: settings.associationPinyin = value
+    case .jianTuan: settings.jianTuan = value
+    case .ganGuan: settings.ganGuan = value
+    case .qiuQuan: settings.qiuQuan = value
+    case .daDang: settings.daDang = value
+    case .zouJiu: settings.zouJiu = value
+    case .liLyu: settings.liLyu = value
+    case .maMo: settings.maMo = value
+    case .guoGuo: settings.guoGuo = value
+    case .waMai: settings.waMai = value
+    case .siShu: settings.siShu = value
+    case .uenAbbrev: settings.uenAbbrev = value
     default: break
     }
+    sections = Self.buildSections(settings: settings)
   }
 }

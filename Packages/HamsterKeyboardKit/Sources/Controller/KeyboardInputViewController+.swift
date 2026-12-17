@@ -95,6 +95,8 @@ public extension KeyboardInputViewController {
     //    _ = self.candidateTextOnScreen()
 
     rimeContext.switchEnglishChinese()
+    irisLumozyAssist.resetState()
+    irisLumozyAssist.refreshAutoCap(userInputEmpty: true)
   }
 
   /// 首选候选字上屏
@@ -187,8 +189,10 @@ public extension KeyboardInputViewController {
   func tryHandleSpecificCode(_ code: Int32) {
     switch code {
     case XK_Return:
+      irisLumozyAssist.onBeforeReturnKey()
       self.textDocumentProxy.insertText(.newline)
     case XK_BackSpace:
+      irisLumozyAssist.onBeforeBackspaceKey()
       let beforeInput = self.textDocumentProxy.documentContextBeforeInput ?? ""
       let afterInput = self.textDocumentProxy.documentContextAfterInput ?? ""
       // 光标可以居中的符号，成对删除
@@ -202,6 +206,9 @@ public extension KeyboardInputViewController {
     case XK_Tab:
       self.textDocumentProxy.insertText(.tab)
     case XK_space:
+      if irisLumozyAssist.onIdleSpacePressed() {
+        return
+      }
       self.textDocumentProxy.insertText(.space)
     default:
       break

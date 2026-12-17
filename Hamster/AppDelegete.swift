@@ -5,12 +5,14 @@
 //  Created by morse on 2023/6/5.
 //
 
+import HamsteriOS
 import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    // Override point for customization after application launch.
+    // 小鸢吴语输入法Apple版：注册更新通知代理并申请通知权限
+    IrisWuUpdateManager.shared.configureNotifications()
     return true
   }
 

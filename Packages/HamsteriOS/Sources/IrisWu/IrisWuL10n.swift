@@ -257,18 +257,190 @@ enum IrisWuL10n {
     )
   }
 
-  // MARK: 应用
+  // MARK: 拼音文默认汉字注释
 
-  static var applyButton: String {
-    t("应用并重新部署", "應用並重新部署", "Apply & Redeploy", "適用して再配置")
+  static var sectionLumozyComment: String {
+    t("拼音文默认汉字注释", "拼音文默認漢字註釋", "Wu Pinyin Hanzi Annotations", "ピンイン既定漢字注釈")
   }
+
+  static var lumozyCommentOn: String {
+    t("有汉字注释", "有漢字註釋", "With Hanzi", "漢字注釈あり")
+  }
+
+  static var lumozyCommentOff: String {
+    t("无汉字注释", "無漢字註釋", "No Hanzi", "漢字注釈なし")
+  }
+
+  static var footerLumozyComment: String {
+    t(
+      "决定吴语拼音文候选项默认是否附带对应汉字注释；出厂默认为有汉字注释，键盘内亦可临时切换。",
+      "決定吳語拼音文候選項默認是否附帶對應漢字註釋；出廠默認為有漢字註釋，鍵盤內亦可臨時切換。",
+      "Controls whether Shanghainese Pinyin candidates show Hanzi annotations by default. Factory default is on; can be toggled temporarily in the keyboard.",
+      "呉越語ピンイン候補に既定で対応漢字の注釈を表示するかを設定します（工場出荷時は注釈あり、キーボード内で一時切替可）。"
+    )
+  }
+
+  // MARK: 键盘布局
+
+  static var sectionKeyboardLayout: String {
+    t("键盘布局", "鍵盤佈局", "Keyboard Layout", "キーボード配列")
+  }
+
+  static var tDedicatedApostrophe: String {
+    t("独立小撇键（'）", "獨立小撇鍵（'）", "Dedicated Apostrophe Key (')", "独立アポストロフィキー（'）")
+  }
+
+  static var dDedicatedApostrophe: String {
+    t(
+      "开启时在地球键与空格键之间显示独立 U+0027 键，并将 Z 键默认符号改为 `；关闭则恢复原布局由 Z 键输入小撇。拼音文中 ' 永久参与词首第 1 调（如 'ciba）与特定声母阴调（如 m'ehau、gn'iu）选词联想（不随开关变化）。",
+      "開啟時在地球鍵與空格鍵之間顯示獨立 U+0027 鍵，並將 Z 鍵默認符號改為 `；關閉則恢復原佈局由 Z 鍵輸入小撇。拼音文中 ' 永久參與詞首第 1 調（如 'ciba）與特定聲母陰調（如 m'ehau、gn'iu）選詞聯想（不隨開關變化）。",
+      "Shows a dedicated ' (U+0027) key between Globe and Space and changes Z's default symbol to `. Turning off restores the standard layout with ' on Z. In Shanghainese Pinyin, ' always joins candidate lookup for word-initial tone 1 ('ciba) and sonorant yin tones (m'ehau, gn'iu).",
+      "オン時は地球キーとスペースキーの間に独立 '（U+0027）キーを表示し、Z キーの既定記号を ` に変更します（オフ時は元の配列・Z キーで ' を入力）。ピンイン文では ' は常時候補検索に参加します（語頭1声 'ciba や m'ehau 等）。"
+    )
+  }
+
+  // MARK: 拼音文智能辅助
+
+  static var sectionLumozyAssist: String {
+    t("拼音文智能辅助（默认全开）", "拼音文智能輔助（默認全開）", "Pinyin Smart Assist (on by default)", "ピンインスマート補助（既定で全てオン）")
+  }
+
+  static var footerLumozyAssist: String {
+    t(
+      "以下功能由小鸢输入法宿主直接接管，仅在「吴语拼音文」方案的非西文模式下生效。",
+      "以下功能由小鳶輸入法宿主直接接管，僅在「吳語拼音文」方案的非西文模式下生效。",
+      "Handled directly by the IME host and active only in Shanghainese Pinyin mode.",
+      "これらの機能は入力メソッド本体が制御し、「呉越語ピンイン」の非英字モードでのみ有効です。"
+    )
+  }
+
+  static var tLumozyAutoCap: String {
+    t("句首自动大写", "句首自動大寫", "Auto-Capitalize Sentence Start", "文頭自動大文字化")
+  }
+
+  static var dLumozyAutoCap: String {
+    t(
+      "光标位于句首时自动开启虚拟键盘 Shift，首字母输入并上屏自动恢复小写。",
+      "游標位於句首時自動開啟虛擬鍵盤 Shift，首字母輸入並上屏自動恢復小寫。",
+      "Automatically engages Shift at the start of a sentence and restores lowercase after the initial letter.",
+      "カーソルが文頭にあるとき自動的に Shift をオンにし、頭文字入力後は小文字に戻ります。"
+    )
+  }
+
+  static var tLumozyAutoSpace: String {
+    t("词间自动空格", "詞間自動空格", "Auto-Space Between Words", "語間自動スペース")
+  }
+
+  static var dLumozyAutoSpace: String {
+    t(
+      "选词上屏及部分标点后自动补齐空格。",
+      "選詞上屏及部分標點後自動補齊空格。",
+      "Automatically inserts a trailing space after committing a word or supported punctuation.",
+      "語の確定後および一部の句読点後に自動でスペースを補います。"
+    )
+  }
+
+  static var tLumozySmartSpaceFix: String {
+    t("误按空格自动纠错", "誤按空格自動糾錯", "Smart Accidental Space Fix", "誤スペース自動修正")
+  }
+
+  static var dLumozySmartSpaceFix: String {
+    t(
+      "词后已有自动空格时，误按一次空格先闪一格再迅速回正；连续第二次起正常空格。",
+      "詞後已有自動空格時，誤按一次空格先閃一格再迅速回正；連續第二次起正常空格。",
+      "Flashes once then snaps back if Space is pressed once right after an auto-space; pressing Space a second time inserts normally.",
+      "自動スペース直後に誤ってスペースを1回押すと一瞬進んで戻り、2回目以降は通常どおりスペースを入力します。"
+    )
+  }
+
+  static var tLumozyPunctEatSpace: String {
+    t("标点前回吃空格", "標點前回吃空格", "Auto-Eat Space Before Punctuation", "句読点前のスペース自動削除")
+  }
+
+  static var dLumozyPunctEatSpace: String {
+    t(
+      "输入标点时自动清除前方的词间自动空格，使标点紧贴词尾。",
+      "輸入標點時自動清除前方的詞間自動空格，使標點緊貼詞尾。",
+      "Removes the preceding auto-space before inserting punctuation.",
+      "句読点入力時に直前の自動スペースを自動で削除し、語の直後に続けます。"
+    )
+  }
+
+  // MARK: 实时生效与恢复出厂设定
 
   static var footerApply: String {
     t(
-      "拼音变体与注拼音字数需点击上方按钮重新部署后生效；默认输入方案与默认汉字标准在下次进入键盘时生效。",
-      "拼音變體與註拼音字數需點擊上方按鈕重新部署後生效；默認輸入方案與默認漢字標準在下次進入鍵盤時生效。",
-      "Spelling variants and the annotation count take effect after tapping Apply & Redeploy; the default schema and Chinese standard apply on next keyboard activation.",
-      "拼音変種と注記字数は「適用して再配置」の後に有効になります。既定スキームと漢字規範は次回キーボード起動時に適用されます。"
+      "本页所有设置修改后自动实时生效，无需额外再配置或点击应用按钮。",
+      "本頁所有設置修改後自動即時生效，無需額外再配置或點擊應用按鈕。",
+      "All changes on this page apply automatically in real time—no manual redeploy button needed.",
+      "この画面のすべての設定変更は自動的にリアルタイムで適用され、手動の再配置操作は不要です。"
+    )
+  }
+
+  static var resetFactoryButton: String {
+    t("恢复出厂设定", "恢復出廠設定", "Restore Factory Defaults", "工場出荷状態に戻す")
+  }
+
+  static var resetConfirmTitle: String {
+    t("恢复出厂设定？", "恢復出廠設定？", "Restore Factory Defaults?", "工場出荷状態に戻しますか？")
+  }
+
+  static var resetConfirmMessage: String {
+    t(
+      "将把输入方案、拼音文注释、键盘布局、智能辅助、汉字标准（吴语汉字）、拼音变体、u 韵变体与注拼音字数全部恢复为默认设置并实时生效。",
+      "將把輸入方案、拼音文註釋、鍵盤佈局、智能輔助、漢字標準（吳語漢字）、拼音變體、u 韻變體與註拼音字數全部恢復為默認設置並即時生效。",
+      "Resets default schema, Pinyin Hanzi annotations, keyboard layout, smart assist, Chinese standard (Shanghainese Chinese), spelling variants, u-rhyme variant, and annotation count to defaults immediately.",
+      "入力スキーム、漢字注釈、配列、スマート補助、漢字規範（呉越語漢字）、拼音変種、u韻変体、注記字数をすべて既定値に戻し、即時適用します。"
+    )
+  }
+
+  static var resetConfirmAction: String {
+    t("恢复默认", "恢復默認", "Restore", "元に戻す")
+  }
+
+  static var cancelAction: String {
+    t("取消", "取消", "Cancel", "キャンセル")
+  }
+
+  static var resetDoneBanner: String {
+    t("已恢复出厂设定", "已恢復出廠設定", "Factory defaults restored", "工場出荷状態に戻しました")
+  }
+
+  // MARK: 更新检测
+
+  static var updateFoundTitle: String {
+    t("发现新版本", "發現新版本", "New Version Available", "新しいバージョンが見つかりました")
+  }
+
+  static func updateFoundMessage(version: String) -> String {
+    let ver = version.hasPrefix("v") ? version : "v\(version)"
+    return t(
+      "检测到新版本 \(ver)，是否前往下载更新？",
+      "檢測到新版本 \(ver)，是否前往下載更新？",
+      "Version \(ver) is available. Go to download?",
+      "新しいバージョン \(ver) が公開されています。ダウンロードページを開きますか？"
+    )
+  }
+
+  static var updateActionNow: String {
+    t("更新", "更新", "Update", "更新")
+  }
+
+  static var updateActionLater: String {
+    t("暂不更新", "暫不更新", "Not Now", "今はしない")
+  }
+
+  static var updateNotificationTitle: String {
+    t("发现新版本", "發現新版本", "Update Available", "アップデートのお知らせ")
+  }
+
+  static func updateNotificationBody(version: String) -> String {
+    let ver = version.hasPrefix("v") ? version : "v\(version)"
+    return t(
+      "小鸢吴语输入法有新版本 \(ver) 可供下载。",
+      "小鳶吳語輸入法有新版本 \(ver) 可供下載。",
+      "Iris Wu Input \(ver) is now available on GitHub.",
+      "小鳶呉越語入力法の新バージョン \(ver) がダウンロード可能です。"
     )
   }
 

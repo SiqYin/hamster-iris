@@ -103,8 +103,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, UISceneDelegate {
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {
-    // Called when the scene has moved from an inactive state to an active state.
-    // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+    // 小鸢吴语输入法Apple版：每次打开或切换回 App 时自动执行一轮版本检测
+    IrisWuUpdateManager.shared.checkOnAppActive(from: window)
   }
 
   /// 应用注册 quick action

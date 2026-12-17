@@ -7,6 +7,7 @@
 //
 
 import CoreGraphics
+import HamsterKit
 import UIKit
 
 /**
@@ -205,10 +206,30 @@ open class SystemKeyboardLayoutProvider: KeyboardLayoutProvider {
       return action
     }()
 
-    if let swipe = context.keyboardSwipe[keyboardTypeKey]?[actionKey] {
-      return swipe
+    var swipes = context.keyboardSwipe[keyboardTypeKey]?[actionKey] ?? []
+    if context.keyboardType.isChinesePrimaryKeyboard,
+       case .character(let char) = action,
+       char.lowercased() == "z"
+    {
+      let dedicated = IrisWuSettingsStore.load().dedicatedApostropheKey
+      let symbolChar = dedicated ? "`" : "'"
+      let swapAction: KeyboardAction = dedicated ? .symbol(Symbol(char: "`")) : .character("'")
+      let processByRime = !dedicated
+      if let downIdx = swipes.firstIndex(where: { $0.direction == .down }) {
+        swipes[downIdx].action = swapAction
+        swipes[downIdx].processByRIME = processByRime
+        swipes[downIdx].label = KeyLabel(loadingText: "", text: symbolChar)
+      } else {
+        swipes.append(KeySwipe(
+          direction: .down,
+          action: swapAction,
+          processByRIME: processByRime,
+          display: true,
+          label: KeyLabel(loadingText: "", text: symbolChar)
+        ))
+      }
     }
-    return []
+    return swipes
   }
 
   /**
