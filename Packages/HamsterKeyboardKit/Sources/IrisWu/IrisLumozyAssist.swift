@@ -20,10 +20,10 @@ public final class IrisLumozyAssist {
   private var autoSpacePending = false
   public var manualCapsOverride = false
 
-  private var flashSpaceWorkItem: DispatchWorkItem?
+  private var flashSpaceTask: Task<Void, Never>?
   private var flashSpaceActive = false
   private var flashSpaceToken = 0
-  private let flashDelaySeconds: TimeInterval = 0.075
+  private let flashDelayNanoseconds: UInt64 = 75_000_000
 
   private static let eatSpaceBeforePuncts: Set<String> = [
     ",", ".", "!", "?", ";", ":", ")", "]", "}", "»", "›", "…",
@@ -128,9 +128,11 @@ public final class IrisLumozyAssist {
       flashSpaceActive = true
       flashSpaceToken &+= 1
       let token = flashSpaceToken
+      let delayNs = flashDelayNanoseconds
 
-      let work = DispatchWorkItem { [weak self] in
-        guard let self = self else { return }
+      flashSpaceTask = Task { @MainActor [weak self] in
+        try? await Task.sleep(nanoseconds: delayNs)
+        guard !Task.isCancelled, let self = self else { return }
         guard token == self.flashSpaceToken, self.flashSpaceActive else { return }
         self.flashSpaceActive = false
         if let currentProxy = self.controller?.textDocumentProxy,
@@ -140,14 +142,12 @@ public final class IrisLumozyAssist {
         }
         self.refreshAutoCap(userInputEmpty: true)
       }
-      flashSpaceWorkItem = work
-      DispatchQueue.main.asyncAfter(deadline: .now() + flashDelaySeconds, execute: work)
       return true
     }
 
     autoSpacePending = false
     manualCapsOverride = false
-    DispatchQueue.main.async { [weak self] in
+    Task { @MainActor [weak self] in
       guard let self = self else { return }
       self.refreshAutoCap(userInputEmpty: self.controller?.rimeContext.isComposingEmpty ?? true)
     }
@@ -195,7 +195,7 @@ public final class IrisLumozyAssist {
     }
 
     manualCapsOverride = false
-    DispatchQueue.main.async { [weak self] in
+    Task { @MainActor [weak self] in
       guard let self = self else { return }
       self.refreshAutoCap(userInputEmpty: self.controller?.rimeContext.isComposingEmpty ?? true)
     }
@@ -250,7 +250,7 @@ public final class IrisLumozyAssist {
     autoSpacePending = wantsTrailingSpace
     manualCapsOverride = false
 
-    DispatchQueue.main.async { [weak self] in
+    Task { @MainActor [weak self] in
       guard let self = self else { return }
       self.refreshAutoCap(userInputEmpty: self.controller?.rimeContext.isComposingEmpty ?? true)
     }
@@ -261,7 +261,7 @@ public final class IrisLumozyAssist {
     cancelFlashIfNeeded()
     autoSpacePending = false
     manualCapsOverride = false
-    DispatchQueue.main.async { [weak self] in
+    Task { @MainActor [weak self] in
       self?.refreshAutoCap(userInputEmpty: true)
     }
   }
@@ -270,7 +270,7 @@ public final class IrisLumozyAssist {
     cancelFlashIfNeeded()
     autoSpacePending = false
     manualCapsOverride = false
-    DispatchQueue.main.async { [weak self] in
+    Task { @MainActor [weak self] in
       guard let self = self else { return }
       self.refreshAutoCap(userInputEmpty: self.controller?.rimeContext.isComposingEmpty ?? true)
     }
@@ -279,8 +279,8 @@ public final class IrisLumozyAssist {
   // MARK: - Helpers
 
   private func cancelPendingFlashTimerOnly() {
-    flashSpaceWorkItem?.cancel()
-    flashSpaceWorkItem = nil
+    flashSpaceTask?.cancel()
+    flashSpaceTask = nil
   }
 
   private static func isHandledPunctuation(_ s: String) -> Bool {

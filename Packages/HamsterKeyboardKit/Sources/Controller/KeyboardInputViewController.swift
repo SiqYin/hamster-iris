@@ -527,10 +527,11 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
         self.textDocumentProxy.setMarkedText("", selectedRange: NSMakeRange(0, 0))
       }
       // fix: 内嵌模式问题
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) { [weak self] in
+      Task { @MainActor [weak self] in
+        try? await Task.sleep(nanoseconds: 1_000_000)
         guard let self = self else { return }
         // 顶码上屏
-        if keyboardContext.swipePaging {
+        if self.keyboardContext.swipePaging {
           if let firstCandidate = self.rimeContext.suggestions.first {
             self.irisLumozyAssist.handleCommitString(firstCandidate.text) { text in
               self.textDocumentProxy.insertText(text)
@@ -976,7 +977,9 @@ private extension KeyboardInputViewController {
           self.textDocumentProxy.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
 
           // 写入 userInputKey
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {
+          Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 1_000_000)
+            guard let self = self else { return }
             self.irisLumozyAssist.handleCommitString(commitText) { text in
               self.insertTextPatch(text)
             }
