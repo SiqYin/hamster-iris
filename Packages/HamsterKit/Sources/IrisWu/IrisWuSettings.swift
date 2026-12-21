@@ -61,6 +61,9 @@ public struct IrisWuSettings: Equatable {
   /// 独立小撇键（U+0027）：在地球键与空格键之间显示独立 `'` 键，并将 Z 键默认符号改为 `` ` ``
   public var dedicatedApostropheKey: Bool = true
 
+  /// 键盘配列：0 = 推荐布局（逗号移到空格与句号之间），1 = 小企鹅默认布局
+  public var keyboardLayoutIndex: Int = 0
+
   /// 拼音文：句首自动大写
   public var lumozyAutoCap: Bool = true
   /// 拼音文：选词上屏与标点后自动加空格
@@ -90,6 +93,7 @@ public struct IrisWuSettings: Equatable {
     uRhymeVariantIndex: Int = 4,
     spellingHints: Int = 1,
     dedicatedApostropheKey: Bool = true,
+    keyboardLayoutIndex: Int = 0,
     lumozyAutoCap: Bool = true,
     lumozyAutoSpace: Bool = true,
     lumozySmartSpaceFix: Bool = true,
@@ -113,6 +117,7 @@ public struct IrisWuSettings: Equatable {
     self.uRhymeVariantIndex = uRhymeVariantIndex
     self.spellingHints = spellingHints
     self.dedicatedApostropheKey = dedicatedApostropheKey
+    self.keyboardLayoutIndex = keyboardLayoutIndex
     self.lumozyAutoCap = lumozyAutoCap
     self.lumozyAutoSpace = lumozyAutoSpace
     self.lumozySmartSpaceFix = lumozySmartSpaceFix
@@ -126,6 +131,7 @@ public struct IrisWuSettings: Equatable {
     copy.chineseStandardIndex = max(0, min(6, chineseStandardIndex))
     copy.uRhymeVariantIndex = max(0, min(4, uRhymeVariantIndex))
     copy.spellingHints = max(0, min(10, spellingHints))
+    copy.keyboardLayoutIndex = max(0, min(1, keyboardLayoutIndex))
     return copy
   }
 
@@ -182,6 +188,7 @@ public enum IrisWuSettingsStore {
     static let uRhymeVariantIndex = "irisWu.uRhymeVariantIndex"
     static let spellingHints = "irisWu.spellingHints"
     static let dedicatedApostropheKey = "irisWu.dedicatedApostropheKey"
+    static let keyboardLayoutIndex = "irisWu.keyboardLayoutIndex"
     static let lumozyAutoCap = "irisWu.lumozyAutoCap"
     static let lumozyAutoSpace = "irisWu.lumozyAutoSpace"
     static let lumozySmartSpaceFix = "irisWu.lumozySmartSpaceFix"
@@ -213,6 +220,7 @@ public enum IrisWuSettingsStore {
     if let v = d.object(forKey: Keys.uRhymeVariantIndex) as? Int { s.uRhymeVariantIndex = clamp(v, 0, 4) }
     if let v = d.object(forKey: Keys.spellingHints) as? Int { s.spellingHints = clamp(v, 0, 10) }
     if let v = d.object(forKey: Keys.dedicatedApostropheKey) as? Bool { s.dedicatedApostropheKey = v }
+    if let v = d.object(forKey: Keys.keyboardLayoutIndex) as? Int { s.keyboardLayoutIndex = clamp(v, 0, 1) }
     if let v = d.object(forKey: Keys.lumozyAutoCap) as? Bool { s.lumozyAutoCap = v }
     if let v = d.object(forKey: Keys.lumozyAutoSpace) as? Bool { s.lumozyAutoSpace = v }
     if let v = d.object(forKey: Keys.lumozySmartSpaceFix) as? Bool { s.lumozySmartSpaceFix = v }
@@ -246,6 +254,7 @@ public enum IrisWuSettingsStore {
     d.set(s.uRhymeVariantIndex, forKey: Keys.uRhymeVariantIndex)
     d.set(s.spellingHints, forKey: Keys.spellingHints)
     d.set(s.dedicatedApostropheKey, forKey: Keys.dedicatedApostropheKey)
+    d.set(s.keyboardLayoutIndex, forKey: Keys.keyboardLayoutIndex)
     d.set(s.lumozyAutoCap, forKey: Keys.lumozyAutoCap)
     d.set(s.lumozyAutoSpace, forKey: Keys.lumozyAutoSpace)
     d.set(s.lumozySmartSpaceFix, forKey: Keys.lumozySmartSpaceFix)

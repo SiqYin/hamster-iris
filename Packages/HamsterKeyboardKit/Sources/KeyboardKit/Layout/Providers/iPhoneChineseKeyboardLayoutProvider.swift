@@ -53,7 +53,7 @@ open class iPhoneChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
   override open func itemSizeWidth(for action: KeyboardAction, row: Int, index: Int, context: KeyboardContext, actions: KeyboardActionRows) -> KeyboardLayoutItemWidth {
     switch action {
     // case context.keyboardDictationReplacement: return bottomSystemButtonWidth(for: context)
-    case .character(let ch) where row == 3 && ch == "'":
+    case .character(let ch) where row == 3 && (ch == "'" || ch == "," || ch == "."):
       return .percentage(isPortrait(context) ? 0.105 : 0.085)
     case .character, .symbol: return isLastNumericInputRow(row, for: context) ? lastSymbolicInputWidth(for: context) : .input
     case .backspace: return lowerSystemButtonWidth(for: context)
@@ -181,52 +181,49 @@ open class iPhoneChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
     var result = KeyboardActions()
     if let action = keyboardSwitchActionForBottomRow(for: context) { result.append(action) }
 
+    let isChinesePrimary = context.keyboardType.isChinesePrimaryKeyboard
     let needsInputSwitch = context.needsInputModeSwitchKey
-    if needsInputSwitch { result.append(.nextKeyboard) }
 
-    if context.displayClassifySymbolButton {
-      result.append(.keyboardType(.classifySymbolic))
+    if isChinesePrimary {
+      // 小鸢吴语输入法Apple版：键盘配列（0 = 推荐布局，1 = 小企鹅默认布局）
+      let recommended = IrisWuSettingsStore.load().keyboardLayoutIndex == 0
+      if !recommended { result.append(.character(",")) }
+      if needsInputSwitch { result.append(.nextKeyboard) }
+      if context.displayClassifySymbolButton {
+        result.append(.keyboardType(.classifySymbolic))
+      }
+      if context.chineseEnglishSwitchButtonIsOnLeftOfSpaceButton, let action = needsChineseEnglishSwitchAction(for: context) {
+        result.append(action)
+      }
+      if IrisWuSettingsStore.load().dedicatedApostropheKey {
+        result.append(.character("'"))
+      }
+      result.append(.space)
+      if recommended { result.append(.character(",")) }
+      result.append(.character("."))
+      if !context.chineseEnglishSwitchButtonIsOnLeftOfSpaceButton, let action = needsChineseEnglishSwitchAction(for: context) {
+        result.append(action)
+      }
+    } else {
+      if needsInputSwitch { result.append(.nextKeyboard) }
+      if context.displayClassifySymbolButton {
+        result.append(.keyboardType(.classifySymbolic))
+      }
+      if context.displaySpaceLeftButton {
+        let action: KeyboardAction = context.spaceLeftButtonProcessByRIME
+          ? .character(context.keyValueOfSpaceLeftButton)
+          : .symbol(Symbol(char: context.keyValueOfSpaceLeftButton))
+        result.append(action)
+      }
+      result.append(.space)
+      if context.displaySpaceRightButton {
+        let action: KeyboardAction = context.spaceRightButtonProcessByRIME
+          ? .character(context.keyValueOfSpaceRightButton)
+          : .symbol(Symbol(char: context.keyValueOfSpaceRightButton))
+        result.append(action)
+      }
     }
 
-    if context.keyboardType.isChinesePrimaryKeyboard, context.chineseEnglishSwitchButtonIsOnLeftOfSpaceButton, let action = needsChineseEnglishSwitchAction(for: context) {
-      result.append(action)
-    }
-
-    if context.displaySpaceLeftButton {
-      let action: KeyboardAction = context.spaceLeftButtonProcessByRIME
-        ? .character(context.keyValueOfSpaceLeftButton)
-        : .symbol(Symbol(char: context.keyValueOfSpaceLeftButton))
-      result.append(action)
-    }
-
-    // 小鸢吴语输入法Apple版：地球/左切键右侧、空格键左侧新增独立 U+0027 小撇键（默认开启）
-    if context.keyboardType.isChinesePrimaryKeyboard,
-       IrisWuSettingsStore.load().dedicatedApostropheKey,
-       !(context.displaySpaceLeftButton && context.keyValueOfSpaceLeftButton == "'")
-    {
-      result.append(.character("'"))
-    }
-
-    result.append(.space)
-
-    if context.displaySpaceRightButton {
-      let action: KeyboardAction = context.spaceRightButtonProcessByRIME
-        ? .character(context.keyValueOfSpaceRightButton)
-        : .symbol(Symbol(char: context.keyValueOfSpaceRightButton))
-      result.append(action)
-    }
-
-    if context.keyboardType.isChinesePrimaryKeyboard, !context.chineseEnglishSwitchButtonIsOnLeftOfSpaceButton, let action = needsChineseEnglishSwitchAction(for: context) {
-      result.append(action)
-    }
-
-//    if context.textDocumentProxy.keyboardType == .emailAddress {
-//      result.append(.symbol(.init(char: "@")))
-//      result.append(.symbol(.init(char: ".")))
-//    }
-//    if context.textDocumentProxy.returnKeyType == .go {
-//      result.append(.symbol(.init(char: ".")))
-//    }
     result.append(keyboardReturnAction(for: context))
     return result
   }

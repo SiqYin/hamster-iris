@@ -169,10 +169,19 @@ open class iPadChineseKeyboardLayoutProvider: SystemKeyboardLayoutProvider {
     result.append(.nextKeyboard)
     if let action = keyboardSwitchActionForBottomRow(for: context) { result.append(action) }
     result.append(.keyboardType(.classifySymbolic))
-    if context.keyboardType.isChinesePrimaryKeyboard, IrisWuSettingsStore.load().dedicatedApostropheKey {
-      result.append(.character("'"))
+    if context.keyboardType.isChinesePrimaryKeyboard {
+      // 小鸢吴语输入法Apple版：键盘配列（0 = 推荐布局，1 = 小企鹅默认布局）
+      let recommended = IrisWuSettingsStore.load().keyboardLayoutIndex == 0
+      if !recommended { result.append(.character(",")) }
+      if IrisWuSettingsStore.load().dedicatedApostropheKey {
+        result.append(.character("'"))
+      }
+      result.append(.space)
+      if recommended { result.append(.character(",")) }
+      result.append(.character("."))
+    } else {
+      result.append(.space)
     }
-    result.append(.space)
     if let action = keyboardSwitchActionForBottomRow(for: context) { result.append(action) }
     result.append(.dismissKeyboard)
     return result

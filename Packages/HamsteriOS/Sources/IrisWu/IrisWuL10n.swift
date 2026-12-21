@@ -299,6 +299,23 @@ enum IrisWuL10n {
     )
   }
 
+  static var keyboardLayoutRecommended: String {
+    t("推荐布局", "推薦佈局", "Recommended", "おすすめ配列")
+  }
+
+  static var keyboardLayoutDefault: String {
+    t("小企鹅默认布局", "小企鵝默認佈局", "Fcitx5 Default", "Fcitx5 既定配列")
+  }
+
+  static var footerKeyboardLayout: String {
+    t(
+      "推荐布局将逗号键移到空格与句号之间，地球键与小撇键紧贴数字切换键；小企鹅默认布局保持原版键位。",
+      "推薦佈局將逗號鍵移到空格與句號之間，地球鍵與小撇鍵緊貼數字切換鍵；小企鵝默認佈局保持原版鍵位。",
+      "Recommended moves the comma key between Space and Period, placing the Globe and Apostrophe keys next to ?123; Fcitx5 Default keeps the original arrangement.",
+      "おすすめ配列はコンマキーをスペースとピリオドの間に移動し、地球キーとアポストロフィキーを ?123 の隣に配置します。Fcitx5 既定配列は元の配置のままです。"
+    )
+  }
+
   // MARK: 拼音文智能辅助
 
   static var sectionLumozyAssist: String {

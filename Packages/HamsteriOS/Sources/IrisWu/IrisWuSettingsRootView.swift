@@ -35,6 +35,7 @@ enum IrisWuControlId {
   case chineseStandardSlider
   case uRhymeSlider
   case dedicatedApostrophe
+  case keyboardLayoutPill
   case lumozyAutoCap
   case lumozyAutoSpace
   case lumozySmartSpaceFix
@@ -477,16 +478,21 @@ class IrisWuSettingsRootView: NibLessView {
           )),
         ]
       ),
-      // 3. 键盘布局（独立小撇键开关）
+      // 3. 键盘布局（独立小撇键开关 + 键盘配列气泡二选一）
       IrisWuSectionModel(
         header: IrisWuL10n.sectionKeyboardLayout,
-        footer: nil,
+        footer: IrisWuL10n.footerKeyboardLayout,
         rows: [
           IrisWuRow(kind: .toggle(
             id: .dedicatedApostrophe,
             title: IrisWuL10n.tDedicatedApostrophe,
             detail: IrisWuL10n.dDedicatedApostrophe,
             isOn: settings.dedicatedApostropheKey
+          )),
+          IrisWuRow(kind: .pillToggle(
+            id: .keyboardLayoutPill,
+            titles: [IrisWuL10n.keyboardLayoutRecommended, IrisWuL10n.keyboardLayoutDefault],
+            index: settings.keyboardLayoutIndex
           )),
         ]
       ),
@@ -665,6 +671,8 @@ extension IrisWuSettingsRootView {
       settings.defaultSchemaIndex = index
     case .lumozyCommentPill:
       settings.lumozyDefaultComment = (index == 0)
+    case .keyboardLayoutPill:
+      settings.keyboardLayoutIndex = index
     case .chineseStandardSlider:
       settings.chineseStandardIndex = index
     case .uRhymeSlider:

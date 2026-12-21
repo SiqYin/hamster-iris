@@ -47,9 +47,12 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
 
   override open func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    let dedicatedApos = IrisWuSettingsStore.load().dedicatedApostropheKey
-    if dedicatedApos != lastDedicatedApostropheSetting {
+    let irisSettings = IrisWuSettingsStore.load()
+    let dedicatedApos = irisSettings.dedicatedApostropheKey
+    let layoutIndex = irisSettings.keyboardLayoutIndex
+    if dedicatedApos != lastDedicatedApostropheSetting || layoutIndex != lastKeyboardLayoutSetting {
       lastDedicatedApostropheSetting = dedicatedApos
+      lastKeyboardLayoutSetting = layoutIndex
       keyboardContext.triggerLayoutRefresh()
     }
     setupRIME()
@@ -426,6 +429,7 @@ open class KeyboardInputViewController: UIInputViewController, KeyboardControlle
   public lazy var irisLumozyAssist = IrisLumozyAssist(controller: self)
 
   private var lastDedicatedApostropheSetting: Bool = IrisWuSettingsStore.load().dedicatedApostropheKey
+  private var lastKeyboardLayoutSetting: Int = IrisWuSettingsStore.load().keyboardLayoutIndex
 
   // MARK: - Text And Selection, Implementations UITextInputDelegate
 

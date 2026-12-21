@@ -26,7 +26,9 @@ class SpaceContentView: NibLessView {
     label.numberOfLines = 1
     label.adjustsFontSizeToFitWidth = true
     label.minimumScaleFactor = 0.2
-    if keyboardContext.keyboardType.isCustom {
+    if let irisText = irisSpaceLabel {
+      label.text = irisText
+    } else if keyboardContext.keyboardType.isCustom {
       label.text = item.key?.label.loadingText ?? ""
       if keyboardContext.showCurrentInputSchemaNameOnLoadingTextForSpaceButton, let text = rimeContext.currentSchema?.schemaName {
         label.text = text
@@ -42,7 +44,9 @@ class SpaceContentView: NibLessView {
 
   private lazy var textView: TextContentView = {
     var spaceText = ""
-    if keyboardContext.keyboardType.isCustom {
+    if let irisText = irisSpaceLabel {
+      spaceText = irisText
+    } else if keyboardContext.keyboardType.isCustom {
       spaceText = item.key?.label.text ?? ""
       if keyboardContext.showCurrentInputSchemaNameForSpaceButton, let text = rimeContext.currentSchema?.schemaName {
         spaceText = text
@@ -68,6 +72,15 @@ class SpaceContentView: NibLessView {
     )
     return textView
   }()
+
+  /// 小鸢吴语输入法Apple版：空格键标签随当前方案显示「拼音文」/「混合腔」
+  private var irisSpaceLabel: String? {
+    switch rimeContext.currentSchema?.schemaId {
+    case "wugniu_lumozy": return "拼音文"
+    case "wugniu_suwu": return "混合腔"
+    default: return nil
+    }
+  }
 
   var isShowLoadingText: Bool {
     if keyboardContext.keyboardType.isNumber || !keyboardContext.enableLoadingTextForSpaceButton {
